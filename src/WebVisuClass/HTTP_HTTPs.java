@@ -1,6 +1,6 @@
 package WebVisuClass;
 
-import java.io.BufferedOutputStream;
+//import java.io.BufferedOutputStream;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -10,7 +10,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.OutputStream;
+//import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.URI;
@@ -30,7 +30,7 @@ import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
 import java.util.Arrays;
 import java.util.Base64;
-import java.util.Objects;
+//import java.util.Objects;
 import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
@@ -43,6 +43,8 @@ import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.UIManager;
 
+import Admin.AdminLauncher;
+
 /**
  *
  * @author Christophe ICARD
@@ -50,7 +52,7 @@ import javax.swing.UIManager;
 public class HTTP_HTTPs {
 
     private static final String KEY_STORE_PASS = "changeit";
-    private static final String KEY_STORE_FILE = "webVisuKeyStore.jks";
+    //private static final String KEY_STORE_FILE = "webVisuKeyStore.jks";
     private static final String CA_FILE = "ca-cert.pem";
     //private String javaHome = System.getProperty("java.home");
     //private static final String GLOBAL_KEY_STORE_FILE = "%JAVA_HOME%jre\\lib\\security\\cacerts";
@@ -82,6 +84,7 @@ public class HTTP_HTTPs {
     // Author: AndreasSterbenz: InstallCertJFrame.java
     // Created on 22 September 2008, 13:21
     // Edit: Christophe ICARD
+    /*
     public static void importCertificates(String host, X509Certificate cert) {
         String alias = host;
         OutputStream out = null;
@@ -110,6 +113,7 @@ public class HTTP_HTTPs {
         }
         AppLogger.info("Added certificate to keystore ''{0}'' using alias ''{1}''", new Object[]{KEY_STORE_FILE, alias});
     }
+    */
     
     public static String convertToPem(X509Certificate[] certChain) throws CertificateEncodingException {
         if (certChain == null || certChain.length == 0) {
@@ -146,11 +150,12 @@ public class HTTP_HTTPs {
         try {
             AppLogger.info("Loading KeyStore ...");
             // Check if we have a local KeyStore
-            File _fKeyStore = new File(KEY_STORE_FILE);
-            if (!_fKeyStore.isFile()) {
-                AppLogger.info("Keystore {0} not found", _fKeyStore);
+            //File _fKeyStore = new File(KEY_STORE_FILE);
+            //if (!_fKeyStore.isFile()) {
+            //    AppLogger.info("Keystore {0} not found", _fKeyStore);
                 File dir = new File(new File(System.getProperty("java.home"), "lib"), "security");
-                _fKeyStore = new File(dir, "jssecacerts");
+                //_fKeyStore = new File(dir, "jssecacerts");
+                File _fKeyStore = new File(dir, "jssecacerts");
                 if (!_fKeyStore.isFile()) {
                     AppLogger.info("Keystore {0} not found", _fKeyStore);
                     _fKeyStore = new File(dir, "cacerts");
@@ -158,6 +163,9 @@ public class HTTP_HTTPs {
                         AppLogger.info("Keystore {0} not found", _fKeyStore);
                     }
                 }
+            //}
+            if (_fKeyStore.isFile()) {
+                AppLogger.info("Keystore {0} found", _fKeyStore);
             }
             InputStream inKeyStore;
             inKeyStore = new FileInputStream(_fKeyStore);
@@ -466,9 +474,36 @@ public class HTTP_HTTPs {
                                         _xExitLoop = true;
                                         _iHTTPs = -1;
                                     }
-                                    
-                                    importCertificates(sIP, _Cert[0]);
-                                    AppLogger.info("Certificate : {0}", _Cert[0]);
+                                    */
+                                    try {
+
+                                        int result  = AdminLauncher.installCertificate(
+                                                CA_FILE,
+                                                certAlias
+                                        );
+
+                                        switch (result) {
+
+                                            case AdminLauncher.EXIT_SUCCESS:
+                                                AppLogger.info("Certificate installation completed");
+                                                break;
+
+                                            default:
+                                                AppLogger.severe("Certificate installation failed");
+                                                _xExitLoop = true;
+                                                _iHTTPs = -2;
+                                        }
+
+                                    } catch (Exception eex) {
+                                        AppLogger.warning("Cannot install certificate: {0}", eex.toString());
+                                        //LOGGER.log(Level.SEVERE, "Cannot install certificate", e);
+                                        _xExitLoop = true;
+                                        _iHTTPs = -2;
+                                    }
+
+                                    //AppLogger.info("Certificate : {0}", _Cert[0]);
+                                    // Add to certificate to local TrustStore
+                                    //importCertificates(sIP, _Cert[0]);
                                 } else {
                                     AppLogger.fine("Certificate invalid: {0}", ex.toString());
                                     _xExitLoop = true;
@@ -540,7 +575,7 @@ public class HTTP_HTTPs {
                     }
                     // End of the HTTP Request
                 }
-            } catch (MalformedURLException ex) {
+            } catch (URISyntaxException | IllegalArgumentException | MalformedURLException ex) {
                 // unknown protocol is specified.
                 AppLogger.severe(ex.toString(), ex);
                 _xExitLoop = true;

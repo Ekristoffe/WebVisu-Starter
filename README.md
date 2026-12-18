@@ -76,6 +76,11 @@ Documentation
  Enter the controller's IP address in the "IP Address" field.  
  If you check "Ping Req", a PING command will be sent before WebVisu starts.  
  Click the "Start" button to launch the WebVisu function.  
+ 
+ ### Webvisu over HTTPs: SAN requirement
+
+ Latest webbrowser and Java release require the SSL certificate to have the Subject Alternative Name (SAN) also set. SAN need to be the Hostname or the IP address of the device.  
+ This certificate need to be installed in the Java Certificate Store. For this the Java application will ask for elevated permission to install the certificate.  
 
 <br>
 
