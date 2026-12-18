@@ -1,6 +1,7 @@
 package Main;
 
 import WebVisuClass.AppletParameter;
+import WebVisuClass.AppLogger;
 import WebVisuClass.CreateConf;
 import WebVisuClass.HTTP_HTTPs;
 import WebVisuClass.NetworkAddress;
@@ -13,12 +14,10 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.logging.Level;
-import java.util.logging.Logger;
 
 public class Main {
-
-    private static final Logger LOGGER = Logger.getLogger(Main.class.getName());
 
     private static final String WEBVISU_JAR = "webvisu.jar";
     private static final String MINML_JAR = "minml.jar";
@@ -43,9 +42,24 @@ public class Main {
                 MainSwing _MainSwing = new MainSwing();
                 _MainSwing.setVisible(true);
             } else {
+                // Default logging level
+                Level logLevel = Level.INFO;
                 List<String> argslist = Arrays.asList(args);
                 if (argslist.contains("-h") || argslist.contains("--h")) {
                     Version.help();
+                } else if (argslist.contains("-l")) {
+                    String value = argslist.get(argslist.indexOf("-l") + 1)
+                                    .trim()
+                                    .toUpperCase(Locale.ROOT);
+
+                    try {
+                        logLevel = Level.parse(value);
+                    } catch (IllegalArgumentException e) {
+                        System.err.println(
+                            "Invalid log level: " + value
+                            + ". Using INFO."
+                        );
+                    }
                 } else if (argslist.contains("-v")) {
                     Version.version();
                 } else if (argslist.contains("-c")) {
@@ -57,6 +71,8 @@ public class Main {
                         if (argslist.contains("-np")) {
                             _xNoPing = true;
                         }
+                        // Configure application logger
+                        AppLogger.setLevel(logLevel);
                         if (argslist.contains("-visu")) {
                             Integer _iVISU = argslist.indexOf("-visu") + 1;
                             if (_iLength > _iVISU) {
@@ -77,7 +93,7 @@ public class Main {
                 try {
                     System.in.read();
                 } catch (IOException ex) {
-                    LOGGER.log(Level.SEVERE, null, ex);
+                    AppLogger.severe(null, ex);
                 }
                 Runtime.getRuntime().exit(0);
             }
@@ -114,10 +130,10 @@ public class Main {
                     _iWebvisu = HTTP_HTTPs.downloadWebVisu(_xHTTPs, _sHost, _sPage);
                     switch (_iWebvisu) {
                         case -1: // the webvisu is a HTML5 webvisu)
-                            LOGGER.log(Level.WARNING, "HTML5 webvisu detected at ''{0}'' ({1})!", new Object[]{sAddress, _sIP});
+                            AppLogger.warning("HTML5 webvisu detected at ''{0}'' ({1})!", new Object[]{sAddress, _sIP});
                             return;
                         case 0: // the webvisu is direct (port 80, path "/")
-                            LOGGER.log(Level.WARNING, "No webvisu at ''{0}'' ({1})!", new Object[]{sAddress, _sIP});
+                            AppLogger.warning("No webvisu at ''{0}'' ({1})!", new Object[]{sAddress, _sIP});
                             return;
                         case 1: // the webvisu is direct (path "/")
                             _sPath = "/";
@@ -136,7 +152,7 @@ public class Main {
                             }
                             break;
                         default: // Unknown
-                            LOGGER.log(Level.WARNING, "Cannot define ''{0}'' ({1})!", new Object[]{sAddress, _sIP});
+                            AppLogger.warning("Cannot define ''{0}'' ({1})!", new Object[]{sAddress, _sIP});
                             return;
                     }
                     if (!LocalFiles.checkFile(WEBVISU_JAR)) {
@@ -158,13 +174,14 @@ public class Main {
                     RunJavaWebVisu.runJavaWebVisu(_xHTTPs, _sIP);
 
                 } else {
-                    LOGGER.log(Level.WARNING, "HTTP/HTTPs not supported at ''{0}'' ({1})!", new Object[]{sAddress, _sIP});
+                    AppLogger.warning("HTTP/HTTPs not supported at ''{0}'' ({1})!", new Object[]{sAddress, _sIP});
+                    }
                 }
             } else {
-                LOGGER.log(Level.WARNING, "Network Address ''{0}'' ({1}) unreachable!", new Object[]{sAddress, _sIP});
+                AppLogger.warning("Network Address ''{0}'' ({1}) unreachable!", new Object[]{sAddress, _sIP});
             }
         } else {
-            LOGGER.log(Level.WARNING, "Network Address ''{0}'' incorrect!", sAddress);
+            AppLogger.warning("Network Address ''{0}'' incorrect!", sAddress);
         }
     }
 }

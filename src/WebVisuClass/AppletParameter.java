@@ -1,12 +1,7 @@
 package WebVisuClass;
 
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
 public class AppletParameter {
-
-    private static final Logger LOGGER = Logger.getLogger(AppletParameter.class.getName());
-
+    
     private String _Name;
     private String _Value;
 
@@ -16,11 +11,11 @@ public class AppletParameter {
 
     public AppletParameter(String name) {
         if (name == null) {
-            LOGGER.log(Level.WARNING, "name NULL");
+            AppLogger.warning("name NULL");
             throw new IllegalArgumentException("nNull");
         }
         if (name.length() == 0) {
-            LOGGER.log(Level.WARNING, "name empty");
+            AppLogger.warning("name empty");
             throw new IllegalArgumentException("nEmpty");
         }
         this._Name = name;
@@ -29,20 +24,20 @@ public class AppletParameter {
 
     public AppletParameter(String name, String value) {
         if (name == null) {
-            LOGGER.log(Level.WARNING, "name NULL");
+            AppLogger.warning("name NULL");
             throw new IllegalArgumentException("nNull");
         }
         if (name.length() == 0) {
-            LOGGER.log(Level.WARNING, "name empty");
+            AppLogger.warning("name empty");
             throw new IllegalArgumentException("nEmpty");
         }
         this._Name = name;
         if (value == null) {
-            LOGGER.log(Level.WARNING, "value NULL");
+            AppLogger.warning("value NULL");
             throw new IllegalArgumentException("vNull");
         }
         if (value.length() == 0) {
-            LOGGER.log(Level.WARNING, "value empty");
+            AppLogger.warning("value empty");
             throw new IllegalArgumentException("vEmpty");
         }
         this._Value = value;
@@ -63,11 +58,11 @@ public class AppletParameter {
  /* Start mutator */
     public void setName(String name) throws IllegalArgumentException {
         if (name == null) {
-            LOGGER.log(Level.WARNING, "name NULL");
+            AppLogger.warning("name NULL");
             throw new IllegalArgumentException("nNull");
         }
         if (name.length() == 0) {
-            LOGGER.log(Level.WARNING, "name empty");
+            AppLogger.warning("name empty");
             throw new IllegalArgumentException("nEmpty");
         }
         this._Name = name;
@@ -75,11 +70,11 @@ public class AppletParameter {
 
     public void setValue(String value) throws IllegalArgumentException {
         if (value == null) {
-            LOGGER.log(Level.WARNING, "value NULL");
+            AppLogger.warning("value NULL");
             throw new IllegalArgumentException("nNull");
         }
         if (value.length() == 0) {
-            LOGGER.log(Level.WARNING, "value empty");
+            AppLogger.warning("value empty");
             throw new IllegalArgumentException("nEmpty");
         }
         this._Value = value;
@@ -89,11 +84,11 @@ public class AppletParameter {
     // Overriding compareTo()
     public Integer compareTo(Object object) throws IllegalArgumentException {
         if (object == null) {
-            LOGGER.log(Level.WARNING, "object empty");
+            AppLogger.warning("object empty");
             throw new IllegalArgumentException("oNull");
         }
         if (!(object instanceof AppletParameter)) {
-            LOGGER.log(Level.WARNING, "object is not an AppletParameter Oject");
+            AppLogger.warning("object is not an AppletParameter Oject");
             throw new IllegalArgumentException("oError");
         }
         AppletParameter autre = (AppletParameter) object;

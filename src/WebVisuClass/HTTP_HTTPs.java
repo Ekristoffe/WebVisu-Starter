@@ -29,8 +29,6 @@ import java.security.cert.X509Certificate;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Objects;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
@@ -57,8 +55,6 @@ public class HTTP_HTTPs {
     private static KeyStore ksKeyStore;
     private static SavingTrustManager stmSavingTrustManager;
     private static X509TrustManager tmTrustManager;
-
-    private static final Logger LOGGER = Logger.getLogger(HTTP_HTTPs.class.getName());
     
     // Author: AndreasSterbenz: InstallCertJFrame.java
     // Created on 22 September 2008, 13:21
@@ -93,9 +89,9 @@ public class HTTP_HTTPs {
             ksKeyStore.store(out, KEY_STORE_PASS.toCharArray());
             out.close();
         } catch (FileNotFoundException ex) {
-            LOGGER.log(Level.SEVERE, ex.toString(), ex);
+            AppLogger.severe(ex.toString(), ex);
         } catch (KeyStoreException | NoSuchAlgorithmException | CertificateException | IOException ex) {
-            LOGGER.log(Level.SEVERE, ex.toString(), ex);
+            AppLogger.severe(ex.toString(), ex);
         } finally {
             if (out != null) {
                 try {
@@ -110,7 +106,7 @@ public class HTTP_HTTPs {
                 }
             }
         }
-        LOGGER.log(Level.INFO, "Added certificate to keystore ''{0}'' using alias ''{1}''", new Object[]{KEY_STORE_FILE, alias});
+        AppLogger.info("Added certificate to keystore ''{0}'' using alias ''{1}''", new Object[]{KEY_STORE_FILE, alias});
     }
     
     public static String convertToPem(X509Certificate[] certChain) throws CertificateEncodingException {
@@ -146,18 +142,18 @@ public class HTTP_HTTPs {
     // Edit: Christophe ICARD
     public static void loadKeyStore() {
         try {
-            LOGGER.log(Level.INFO, "Loading KeyStore ...");
+            AppLogger.info("Loading KeyStore ...");
             // Check if we have a local KeyStore
             File _fKeyStore = new File(KEY_STORE_FILE);
             if (!_fKeyStore.isFile()) {
-                LOGGER.log(Level.INFO, "Keystore {0} not found", _fKeyStore);
+                AppLogger.info("Keystore {0} not found", _fKeyStore);
                 File dir = new File(new File(System.getProperty("java.home"), "lib"), "security");
                 _fKeyStore = new File(dir, "jssecacerts");
                 if (!_fKeyStore.isFile()) {
-                    LOGGER.log(Level.INFO, "Keystore {0} not found", _fKeyStore);
+                    AppLogger.info("Keystore {0} not found", _fKeyStore);
                     _fKeyStore = new File(dir, "cacerts");
                     if (!_fKeyStore.isFile()) {
-                        LOGGER.log(Level.INFO, "Keystore {0} not found", _fKeyStore);
+                        AppLogger.info("Keystore {0} not found", _fKeyStore);
                     }
                 }
             }
@@ -173,12 +169,12 @@ public class HTTP_HTTPs {
             tmTrustManager = (X509TrustManager) tmfTrustManagerFactory.getTrustManagers()[0];
             stmSavingTrustManager = new SavingTrustManager(tmTrustManager);
             
-            LOGGER.log(Level.FINE, "KeyStore {0} Loaded.", _fKeyStore);
+            AppLogger.info("KeyStore {0} Loaded.", _fKeyStore);
 
         } catch (FileNotFoundException ex) {
-            LOGGER.log(Level.SEVERE, ex.toString(), ex);
+            AppLogger.severe(ex.toString(), ex);
         } catch (KeyStoreException | NoSuchAlgorithmException | CertificateException | IOException ex) {
-            LOGGER.log(Level.SEVERE, ex.toString(), ex);
+            AppLogger.severe(ex.toString(), ex);
         }
     }
 
@@ -415,7 +411,7 @@ public class HTTP_HTTPs {
                                             _sMethod = "GET";
                                             break;
                                         default:
-                                            LOGGER.log(Level.WARNING, "HTTPs return code: {0}", _iResponceCode.toString());
+                                            AppLogger.warning("HTTPs return code: {0}", Integer.toString(_iResponceCode));
                                             _xExitLoop = true;
                                             _xHTTPs = null;
                                             break;
@@ -520,10 +516,10 @@ public class HTTP_HTTPs {
                                     try (FileOutputStream out = new FileOutputStream(CA_FILE)) {
                                         out.write(_PemCert.getBytes());
                                     }
-                                    LOGGER.log(Level.INFO, "Certificate : {0}", _PemCert);
+                                    AppLogger.info("Certificate : {0}", _PemCert);
                                     
                                     String certAlias = NetworkAddress.addressResolver(sIP);
-                                    LOGGER.log(Level.INFO, "certAlias: {0}", certAlias);
+                                    AppLogger.info("certAlias: {0}", certAlias);
                                     
                                     /*
                                     String javaHome = System.getProperty("java.home");
@@ -549,20 +545,20 @@ public class HTTP_HTTPs {
                                     try {
                                         addPemToCacerts(CA_FILE, certAlias);
                                     } catch (Exception ex1) {
-                                        LOGGER.log(Level.SEVERE, ex1.toString(), ex1);
+                                        AppLogger.severe(ex1.toString(), ex1);
                                     }
                                     
-                                    LOGGER.log(Level.INFO, "Certificate : {0}", _Cert[0]);
                                     importCertificates(sIP, _Cert[0]);
+                                    AppLogger.info("Certificate : {0}", _Cert[0]);
                                 } else {
-                                    LOGGER.log(Level.FINE, "Certificate invalid: {0}", ex.toString());
+                                    AppLogger.fine("Certificate invalid: {0}", ex.toString());
                                     _xExitLoop = true;
                                     _xHTTPs = null;
                                 }
                                 frame.dispose();
                             }
                         } catch (IOException ex) {
-                            LOGGER.log(Level.FINE, "HTTPs Failed: {0}", ex.toString());
+                            AppLogger.fine("HTTPs Failed: {0}", ex.toString());
                             _xExitLoop = true;
                             _xHTTPs = null;
                         } finally {
@@ -571,7 +567,7 @@ public class HTTP_HTTPs {
                         /*  End of the HTTP Request   */
 
                     } catch (NoSuchAlgorithmException | CertificateException | KeyManagementException ex) {
-                        LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                        AppLogger.severe(ex.toString(), ex);
                         _xExitLoop = true;
                         _xHTTPs = null;
                     }
@@ -600,7 +596,7 @@ public class HTTP_HTTPs {
                                     if (_HTTPcon.getHeaderField("Location").toLowerCase().contains("https")) {
                                         // The redirection is a HTTPs URL.
                                         _sURL = _HTTPcon.getHeaderField("Location");
-                                        LOGGER.log(Level.FINE, "HTTP Redirected to HTTPs: {0}", _sURL);
+                                        AppLogger.fine("HTTP Redirected to HTTPs: {0}", _sURL);
                                     } else {
                                         _xExitLoop = true;
                                         _xHTTPs = false;
@@ -610,7 +606,7 @@ public class HTTP_HTTPs {
                                     _sMethod = "GET";
                                     break;
                                 default:
-                                    LOGGER.log(Level.WARNING, "HTTP return code: {0}", _iResponceCode.toString());
+                                    AppLogger.warning("HTTP return code: {0}", Integer.toString(_iResponceCode));
                                     _xExitLoop = true;
                                     _xHTTPs = null;
                                     break;
@@ -619,7 +615,7 @@ public class HTTP_HTTPs {
                     } catch (IOException ex) {
                         // error occurred connecting to the server.
                         _sURL = "https://" + sIP;
-                        LOGGER.log(Level.FINE, "HTTP Failed try HTTPs: {0}", ex.toString());
+                        AppLogger.fine("HTTP Failed try HTTPs: {0}", ex.toString());
                     } finally {
                         _HTTPcon.disconnect();
                     }
@@ -627,12 +623,12 @@ public class HTTP_HTTPs {
                 }
             } catch (MalformedURLException ex) {
                 // unknown protocol is specified.
-                LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                AppLogger.severe(ex.toString(), ex);
                 _xExitLoop = true;
                 _xHTTPs = null;
             } catch (IOException ex) {
                 // I/O exception occurs
-                LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                AppLogger.severe(ex.toString(), ex);
                 _xExitLoop = true;
                 _xHTTPs = null;
             }
@@ -738,23 +734,23 @@ public class HTTP_HTTPs {
                                                 _fileWriter = new FileWriter(_sFileName, false);
                                                 _fileWriter.append(_sWebVisuHtm);
 
-                                                LOGGER.log(Level.FINE, "{0} file was created successfully !!!", sPage);
+                                                AppLogger.fine("{0} file was created successfully !!!", sPage);
 
                                             } catch (FileNotFoundException ex) {
-                                                LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                                                AppLogger.severe(ex.toString(), ex);
                                             } catch (IOException ex) {
-                                                LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                                                AppLogger.severe(ex.toString(), ex);
                                             } finally {
                                                 if (_fileWriter != null) {
                                                     try {
                                                         _fileWriter.flush();
                                                     } catch (IOException ex) {
-                                                        LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                                                        AppLogger.severe(ex.toString(), ex);
                                                     }
                                                     try {
                                                         _fileWriter.close();
                                                     } catch (IOException ex) {
-                                                        LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                                                        AppLogger.severe(ex.toString(), ex);
                                                     }
                                                 }
                                             }
@@ -774,7 +770,7 @@ public class HTTP_HTTPs {
                                                 in.close();
                                             }
                                         } catch (IOException ex) {
-                                            LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                                            AppLogger.severe(ex.toString(), ex);
                                         }
                                         _xExitLoop = true;
                                         _HTTPscon.disconnect();
@@ -788,14 +784,14 @@ public class HTTP_HTTPs {
                                         break;
                                 }
                             } catch (SSLException ex) {
-                                LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                                AppLogger.severe(ex.toString(), ex);
                             }
                         } catch (IOException ex) {
-                            LOGGER.log(Level.FINE, "URL {0} don''t exist: {1}", new Object[]{_sURL, ex.toString()});
+                            AppLogger.fine("URL {0} don''t exist: {1}", new Object[]{_sURL, ex.toString()});
                         }
                         /*  End of the HTTP Request   */
                     } catch (NoSuchAlgorithmException | KeyManagementException ex) {
-                        LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                        AppLogger.severe(ex.toString(), ex);
                     }
                 } else if (_URLcon instanceof HttpURLConnection) {
                     HttpURLConnection _HTTPcon = (HttpURLConnection) _URLcon;
@@ -825,23 +821,23 @@ public class HTTP_HTTPs {
                                         _fileWriter = new FileWriter(_sFileName, false);
                                         _fileWriter.append(_sWebVisuHtm);
 
-                                        LOGGER.log(Level.FINE,"{0} file was created successfully !!!", sPage);
+                                        AppLogger.fine("{0} file was created successfully !!!", sPage);
 
                                     } catch (FileNotFoundException ex) {
-                                        LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                                        AppLogger.severe(ex.toString(), ex);
                                     } catch (IOException ex) {
-                                        LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                                        AppLogger.severe(ex.toString(), ex);
                                     } finally {
                                         if (_fileWriter != null) {
                                             try {
                                                 _fileWriter.flush();
                                             } catch (IOException ex) {
-                                                LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                                                AppLogger.severe(ex.toString(), ex);
                                             }
                                             try {
                                                 _fileWriter.close();
                                             } catch (IOException ex) {
-                                                LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                                                AppLogger.severe(ex.toString(), ex);
                                             }
                                         }
                                     }
@@ -861,7 +857,7 @@ public class HTTP_HTTPs {
                                         in.close();
                                     }
                                 } catch (IOException ex) {
-                                    LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                                    AppLogger.severe(ex.toString(), ex);
                                 }
                                 _xExitLoop = true;
                                 _HTTPcon.disconnect();
@@ -872,16 +868,16 @@ public class HTTP_HTTPs {
                                 break;
                         }
                     } catch (IOException ex) {
-                        LOGGER.log(Level.FINE, "URL {0} don''t exist: {1}", new Object[]{_sURL, ex.toString()});
+                        AppLogger.fine("URL {0} don''t exist: {1}", new Object[]{_sURL, ex.toString()});
                     }
                     /*  End of the HTTP Request   */
                 }
             } catch (MalformedURLException ex) {
                 // unknown protocol is specified.
-                LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                AppLogger.severe(ex.toString(), ex);
             } catch (IOException ex) {
                 // I/O exception occurs
-                LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                AppLogger.severe(ex.toString(), ex);
             }
         }
         return _iWebvisu;
@@ -961,14 +957,14 @@ public class HTTP_HTTPs {
                                                     _iBytesRead = in.read(_buffer);
                                                 }
                                             } catch (FileNotFoundException ex) {
-                                                LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                                                AppLogger.severe(ex.toString(), ex);
                                             } finally {
                                                 try {
                                                     if (in != null) {
                                                         in.close();
                                                     }
                                                 } catch (IOException ex) {
-                                                    LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                                                    AppLogger.severe(ex.toString(), ex);
                                                 }
                                                 if (_fos != null) {
                                                     _fos.close();
@@ -984,18 +980,18 @@ public class HTTP_HTTPs {
                                             _sURL = _HTTPscon.getHeaderField("Location");
                                             break;
                                         default:
-                                            LOGGER.log(Level.WARNING, "HTTP return code: {0}", _iResponceCode.toString());
+                                            AppLogger.warning("HTTP return code: {0}", Integer.toString(_iResponceCode));
                                             _xExitLoop = true;
                                             break;
                                     }
                                 }
                             } catch (SSLException ex) {
-                                LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                                AppLogger.severe(ex.toString(), ex);
                                 _xExitLoop = true;
                                 _xDownload = false;
                             }
                         } catch (IOException ex) {
-                            LOGGER.log(Level.FINE, "URL {0} don''t exist: {1}", new Object[]{_sURL, ex.toString()});
+                            AppLogger.fine("URL {0} don''t exist: {1}", new Object[]{_sURL, ex.toString()});
                             _xExitLoop = true;
                             _xDownload = false;
                         } finally {
@@ -1003,7 +999,7 @@ public class HTTP_HTTPs {
                         }
                         /*  End of the HTTP Request   */
                     } catch (NoSuchAlgorithmException | KeyManagementException ex) {
-                        LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                        AppLogger.severe(ex.toString(), ex);
                         _xExitLoop = true;
                         _xDownload = false;
                     }
@@ -1035,14 +1031,14 @@ public class HTTP_HTTPs {
                                             _iBytesRead = in.read(_buffer);
                                         }
                                     } catch (FileNotFoundException ex) {
-                                        LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                                        AppLogger.severe(ex.toString(), ex);
                                     } finally {
                                         try {
                                             if (in != null) {
                                                 in.close();
                                             }
                                         } catch (IOException ex) {
-                                            LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                                            AppLogger.severe(ex.toString(), ex);
                                         }
                                         if (_fos != null) {
                                             _fos.close();
@@ -1058,13 +1054,13 @@ public class HTTP_HTTPs {
                                     _sURL = _HTTPcon.getHeaderField("Location");
                                     break;
                                 default:
-                                    LOGGER.log(Level.WARNING, "HTTP return code: {0}", _iResponceCode.toString());
+                                    AppLogger.warning("HTTP return code: {0}", Integer.toString(_iResponceCode));
                                     _xExitLoop = true;
                                     break;
                             }
                         }
                     } catch (IOException ex) {
-                        LOGGER.log(Level.FINE, "URL {0} don''t exist: {1}", new Object[]{_sURL, ex.toString()});
+                        AppLogger.fine("URL {0} don''t exist: {1}", new Object[]{_sURL, ex.toString()});
                         _xExitLoop = true;
                         _xDownload = false;
                     } finally {
@@ -1074,12 +1070,12 @@ public class HTTP_HTTPs {
                 }
             } catch (MalformedURLException ex) {
                 // unknown protocol is specified.
-                LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                AppLogger.severe(ex.toString(), ex);
                 _xExitLoop = true;
                 _xDownload = false;
             } catch (IOException ex) {
                 // I/O exception occurs
-                LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                AppLogger.severe(ex.toString(), ex);
                 _xExitLoop = true;
                 _xDownload = false;
             }
@@ -1103,7 +1099,7 @@ public class HTTP_HTTPs {
         LOGGER.log(Level.INFO, "Is {0} HTTPs: {1}", new Object[]{_sIP, _xHTTPs});
         if (_xHTTPs != null) {
             _iWebvisuhtm = downloadWebVisu(_xHTTPs, _sIP, _sWebvisuhtm);
-            LOGGER.log(Level.INFO, "{0} Webvisu type: {1}", new Object[]{_sIP, _iWebvisuhtm});
+            AppLogger.info("{0} Webvisu type: {1}", new Object[]{_sIP, _iWebvisuhtm});
             if (_iWebvisuhtm != 0) {
                 switch (_iWebvisuhtm) {
                     case 1: // the webvisu is direct (path "/")
@@ -1125,22 +1121,22 @@ public class HTTP_HTTPs {
                         _sPath = "/";
                         break;
                 }
-                LOGGER.log(Level.INFO, "{0} got a WebVisu", new Object[]{_sIP});
-                LOGGER.log(Level.INFO, "{0} downloaded from: {1}", new Object[]{_sWebvisuhtm, _sIP});
+                AppLogger.info("{0} got a WebVisu", new Object[]{_sIP});
+                AppLogger.info("{0} downloaded from: {1}", new Object[]{_sWebvisuhtm, _sIP});
                 _xWebvisujar = downloadURL(_xHTTPs, _sIP, _sPath, _sWebvisujar);
                 if (_xWebvisujar) {
-                    LOGGER.log(Level.INFO, "{0} downloaded from: {1}", new Object[]{_sWebvisujar, _sIP});
+                    AppLogger.info("{0} downloaded from: {1}", new Object[]{_sWebvisujar, _sIP});
                 } else {
-                    LOGGER.log(Level.INFO, "{0} don't have the file {1}", new Object[]{_sIP, _sWebvisujar});
+                    AppLogger.info("{0} don't have the file {1}", new Object[]{_sIP, _sWebvisujar});
                 }
                 _xMinmljar = downloadURL(_xHTTPs, _sIP, _sPath, _sMinmljar);
                 if (_xMinmljar) {
-                    LOGGER.log(Level.INFO, "{0} downloaded from: {1}", new Object[]{_sMinmljar, _sIP});
+                    AppLogger.info("{0} downloaded from: {1}", new Object[]{_sMinmljar, _sIP});
                 } else {
-                    LOGGER.log(Level.INFO, "{0} don't have the file {1}", new Object[]{_sIP, _sMinmljar});
+                    AppLogger.info("{0} don't have the file {1}", new Object[]{_sIP, _sMinmljar});
                 }
             } else {
-                LOGGER.log(Level.INFO, "{0} don't have a WebVisu", new Object[]{_sIP});
+                AppLogger.info("{0} don't have a WebVisu", new Object[]{_sIP});
             }
         }
 
@@ -1149,7 +1145,7 @@ public class HTTP_HTTPs {
         LOGGER.log(Level.INFO, "Is {0} HTTPs: {1}", new Object[]{_sIP, _xHTTPs});
         if (_xHTTPs != null) {
             _iWebvisuhtm = downloadWebVisu(_xHTTPs, _sIP, _sWebvisuhtm);
-            LOGGER.log(Level.INFO, "{0} Webvisu type: {1}", new Object[]{_sIP, _iWebvisuhtm});
+            AppLogger.info("{0} Webvisu type: {1}", new Object[]{_sIP, _iWebvisuhtm});
             if (_iWebvisuhtm != 0) {
                 switch (_iWebvisuhtm) {
                     case 1: // the webvisu is direct (path "/")
@@ -1168,22 +1164,22 @@ public class HTTP_HTTPs {
                         _sPath = "/";
                         break;
                 }
-                LOGGER.log(Level.INFO, "{0} got a WebVisu", new Object[]{_sIP});
-                LOGGER.log(Level.INFO, "{0} downloaded from: {1}", new Object[]{_sWebvisuhtm, _sIP});
+                AppLogger.info("{0} got a WebVisu", new Object[]{_sIP});
+                AppLogger.info("{0} downloaded from: {1}", new Object[]{_sWebvisuhtm, _sIP});
                 _xWebvisujar = downloadURL(_xHTTPs, _sIP, _sPath, _sWebvisujar);
                 if (_xWebvisujar) {
-                    LOGGER.log(Level.INFO, "{0} downloaded from: {1}", new Object[]{_sWebvisujar, _sIP});
+                    AppLogger.info("{0} downloaded from: {1}", new Object[]{_sWebvisujar, _sIP});
                 } else {
-                    LOGGER.log(Level.INFO, "{0} don't have the file {1}", new Object[]{_sIP, _sWebvisujar});
+                    AppLogger.info("{0} don't have the file {1}", new Object[]{_sIP, _sWebvisujar});
                 }
                 _xMinmljar = downloadURL(_xHTTPs, _sIP, _sPath, _sMinmljar);
                 if (_xMinmljar) {
-                    LOGGER.log(Level.INFO, "{0} downloaded from: {1}", new Object[]{_sMinmljar, _sIP});
+                    AppLogger.info("{0} downloaded from: {1}", new Object[]{_sMinmljar, _sIP});
                 } else {
-                    LOGGER.log(Level.INFO, "{0} don't have the file {1}", new Object[]{_sIP, _sMinmljar});
+                    AppLogger.info("{0} don't have the file {1}", new Object[]{_sIP, _sMinmljar});
                 }
             } else {
-                LOGGER.log(Level.INFO, "{0} don't have a WebVisu", new Object[]{_sIP});
+                AppLogger.info("{0} don't have a WebVisu", new Object[]{_sIP});
             }
         }
 
@@ -1192,7 +1188,7 @@ public class HTTP_HTTPs {
         LOGGER.log(Level.INFO, "Is {0} HTTPs: {1}", new Object[]{_sIP, _xHTTPs});
         if (_xHTTPs != null) {
             _iWebvisuhtm = downloadWebVisu(_xHTTPs, _sIP, _sWebvisuhtm);
-            LOGGER.log(Level.INFO, "{0} Webvisu type: {1}", new Object[]{_sIP, _iWebvisuhtm});
+            AppLogger.info("{0} Webvisu type: {1}", new Object[]{_sIP, _iWebvisuhtm});
             if (_iWebvisuhtm != 0) {
                 switch (_iWebvisuhtm) {
                     case 1: // the webvisu is direct (path "/")
@@ -1211,22 +1207,22 @@ public class HTTP_HTTPs {
                         _sPath = "/";
                         break;
                 }
-                LOGGER.log(Level.INFO, "{0} got a WebVisu", new Object[]{_sIP});
-                LOGGER.log(Level.INFO, "{0} downloaded from: {1}", new Object[]{_sWebvisuhtm, _sIP});
+                AppLogger.info("{0} got a WebVisu", new Object[]{_sIP});
+                AppLogger.info("{0} downloaded from: {1}", new Object[]{_sWebvisuhtm, _sIP});
                 _xWebvisujar = downloadURL(_xHTTPs, _sIP, _sPath, _sWebvisujar);
                 if (_xWebvisujar) {
-                    LOGGER.log(Level.INFO, "{0} downloaded from: {1}", new Object[]{_sWebvisujar, _sIP});
+                    AppLogger.info("{0} downloaded from: {1}", new Object[]{_sWebvisujar, _sIP});
                 } else {
-                    LOGGER.log(Level.INFO, "{0} don't have the file {1}", new Object[]{_sIP, _sWebvisujar});
+                    AppLogger.info("{0} don't have the file {1}", new Object[]{_sIP, _sWebvisujar});
                 }
                 _xMinmljar = downloadURL(_xHTTPs, _sIP, _sPath, _sMinmljar);
                 if (_xMinmljar) {
-                    LOGGER.log(Level.INFO, "{0} downloaded from: {1}", new Object[]{_sMinmljar, _sIP});
+                    AppLogger.info("{0} downloaded from: {1}", new Object[]{_sMinmljar, _sIP});
                 } else {
-                    LOGGER.log(Level.INFO, "{0} don't have the file {1}", new Object[]{_sIP, _sMinmljar});
+                    AppLogger.info("{0} don't have the file {1}", new Object[]{_sIP, _sMinmljar});
                 }
             } else {
-                LOGGER.log(Level.INFO, "{0} don't have a WebVisu", new Object[]{_sIP});
+                AppLogger.info("{0} don't have a WebVisu", new Object[]{_sIP});
             }
         }
 
@@ -1235,7 +1231,7 @@ public class HTTP_HTTPs {
         LOGGER.log(Level.INFO, "Is {0} HTTPs: {1}", new Object[]{_sIP, _xHTTPs});
         if (_xHTTPs != null) {
             _iWebvisuhtm = downloadWebVisu(_xHTTPs, _sIP, _sWebvisuhtm);
-            LOGGER.log(Level.INFO, "{0} Webvisu type: {1}", new Object[]{_sIP, _iWebvisuhtm});
+            AppLogger.info("{0} Webvisu type: {1}", new Object[]{_sIP, _iWebvisuhtm});
             if (_iWebvisuhtm != 0) {
                 switch (_iWebvisuhtm) {
                     case 1: // the webvisu is direct (path "/")
@@ -1254,22 +1250,22 @@ public class HTTP_HTTPs {
                         _sPath = "/";
                         break;
                 }
-                LOGGER.log(Level.INFO, "{0} got a WebVisu", new Object[]{_sIP});
-                LOGGER.log(Level.INFO, "{0} downloaded from: {1}", new Object[]{_sWebvisuhtm, _sIP});
+                AppLogger.info("{0} got a WebVisu", new Object[]{_sIP});
+                AppLogger.info("{0} downloaded from: {1}", new Object[]{_sWebvisuhtm, _sIP});
                 _xWebvisujar = downloadURL(_xHTTPs, _sIP, _sPath, _sWebvisujar);
                 if (_xWebvisujar) {
-                    LOGGER.log(Level.INFO, "{0} downloaded from: {1}", new Object[]{_sWebvisujar, _sIP});
+                    AppLogger.info("{0} downloaded from: {1}", new Object[]{_sWebvisujar, _sIP});
                 } else {
-                    LOGGER.log(Level.INFO, "{0} don't have the file {1}", new Object[]{_sIP, _sWebvisujar});
+                    AppLogger.info("{0} don't have the file {1}", new Object[]{_sIP, _sWebvisujar});
                 }
                 _xMinmljar = downloadURL(_xHTTPs, _sIP, _sPath, _sMinmljar);
                 if (_xMinmljar) {
-                    LOGGER.log(Level.INFO, "{0} downloaded from: {1}", new Object[]{_sMinmljar, _sIP});
+                    AppLogger.info("{0} downloaded from: {1}", new Object[]{_sMinmljar, _sIP});
                 } else {
-                    LOGGER.log(Level.INFO, "{0} don't have the file {1}", new Object[]{_sIP, _sMinmljar});
+                    AppLogger.info("{0} don't have the file {1}", new Object[]{_sIP, _sMinmljar});
                 }
             } else {
-                LOGGER.log(Level.INFO, "{0} don't have a WebVisu", new Object[]{_sIP});
+                AppLogger.info("{0} don't have a WebVisu", new Object[]{_sIP});
             }
         }
 
@@ -1278,7 +1274,7 @@ public class HTTP_HTTPs {
         LOGGER.log(Level.INFO, "Is {0} HTTPs: {1}", new Object[]{_sIP, _xHTTPs});
         if (_xHTTPs != null) {
             _iWebvisuhtm = downloadWebVisu(_xHTTPs, _sIP, _sWebvisuhtm);
-            LOGGER.log(Level.INFO, "{0} Webvisu type: {1}", new Object[]{_sIP, _iWebvisuhtm});
+            AppLogger.info("{0} Webvisu type: {1}", new Object[]{_sIP, _iWebvisuhtm});
             if (_iWebvisuhtm != 0) {
                 switch (_iWebvisuhtm) {
                     case 1: // the webvisu is direct (path "/")
@@ -1297,22 +1293,22 @@ public class HTTP_HTTPs {
                         _sPath = "/";
                         break;
                 }
-                LOGGER.log(Level.INFO, "{0} got a WebVisu", new Object[]{_sIP});
-                LOGGER.log(Level.INFO, "{0} downloaded from: {1}", new Object[]{_sWebvisuhtm, _sIP});
+                AppLogger.info("{0} got a WebVisu", new Object[]{_sIP});
+                AppLogger.info("{0} downloaded from: {1}", new Object[]{_sWebvisuhtm, _sIP});
                 _xWebvisujar = downloadURL(_xHTTPs, _sIP, _sPath, _sWebvisujar);
                 if (_xWebvisujar) {
-                    LOGGER.log(Level.INFO, "{0} downloaded from: {1}", new Object[]{_sWebvisujar, _sIP});
+                    AppLogger.info("{0} downloaded from: {1}", new Object[]{_sWebvisujar, _sIP});
                 } else {
-                    LOGGER.log(Level.INFO, "{0} don't have the file {1}", new Object[]{_sIP, _sWebvisujar});
+                    AppLogger.info("{0} don't have the file {1}", new Object[]{_sIP, _sWebvisujar});
                 }
                 _xMinmljar = downloadURL(_xHTTPs, _sIP, _sPath, _sMinmljar);
                 if (_xMinmljar) {
-                    LOGGER.log(Level.INFO, "{0} downloaded from: {1}", new Object[]{_sMinmljar, _sIP});
+                    AppLogger.info("{0} downloaded from: {1}", new Object[]{_sMinmljar, _sIP});
                 } else {
-                    LOGGER.log(Level.INFO, "{0} don't have the file {1}", new Object[]{_sIP, _sMinmljar});
+                    AppLogger.info("{0} don't have the file {1}", new Object[]{_sIP, _sMinmljar});
                 }
             } else {
-                LOGGER.log(Level.INFO, "{0} don't have a WebVisu", new Object[]{_sIP});
+                AppLogger.info("{0} don't have a WebVisu", new Object[]{_sIP});
             }
         }
 
@@ -1321,7 +1317,7 @@ public class HTTP_HTTPs {
         LOGGER.log(Level.INFO, "Is {0} HTTPs: {1}", new Object[]{_sIP, _xHTTPs});
         if (_xHTTPs != null) {
             _iWebvisuhtm = downloadWebVisu(_xHTTPs, _sIP, _sWebvisuhtm);
-            LOGGER.log(Level.INFO, "{0} Webvisu type: {1}", new Object[]{_sIP, _iWebvisuhtm});
+            AppLogger.info("{0} Webvisu type: {1}", new Object[]{_sIP, _iWebvisuhtm});
             if (_iWebvisuhtm != 0) {
                 switch (_iWebvisuhtm) {
                     case 1: // the webvisu is direct (path "/")
@@ -1340,22 +1336,22 @@ public class HTTP_HTTPs {
                         _sPath = "/";
                         break;
                 }
-                LOGGER.log(Level.INFO, "{0} got a WebVisu", new Object[]{_sIP});
-                LOGGER.log(Level.INFO, "{0} downloaded from: {1}", new Object[]{_sWebvisuhtm, _sIP});
+                AppLogger.info("{0} got a WebVisu", new Object[]{_sIP});
+                AppLogger.info("{0} downloaded from: {1}", new Object[]{_sWebvisuhtm, _sIP});
                 _xWebvisujar = downloadURL(_xHTTPs, _sIP, _sPath, _sWebvisujar);
                 if (_xWebvisujar) {
-                    LOGGER.log(Level.INFO, "{0} downloaded from: {1}", new Object[]{_sWebvisujar, _sIP});
+                    AppLogger.info("{0} downloaded from: {1}", new Object[]{_sWebvisujar, _sIP});
                 } else {
-                    LOGGER.log(Level.INFO, "{0} don't have the file {1}", new Object[]{_sIP, _sWebvisujar});
+                    AppLogger.info("{0} don't have the file {1}", new Object[]{_sIP, _sWebvisujar});
                 }
                 _xMinmljar = downloadURL(_xHTTPs, _sIP, _sPath, _sMinmljar);
                 if (_xMinmljar) {
-                    LOGGER.log(Level.INFO, "{0} downloaded from: {1}", new Object[]{_sMinmljar, _sIP});
+                    AppLogger.info("{0} downloaded from: {1}", new Object[]{_sMinmljar, _sIP});
                 } else {
-                    LOGGER.log(Level.INFO, "{0} don't have the file {1}", new Object[]{_sIP, _sMinmljar});
+                    AppLogger.info("{0} don't have the file {1}", new Object[]{_sIP, _sMinmljar});
                 }
             } else {
-                LOGGER.log(Level.INFO, "{0} don't have a WebVisu", new Object[]{_sIP});
+                AppLogger.info("{0} don't have a WebVisu", new Object[]{_sIP});
             }
         }
 
@@ -1364,7 +1360,7 @@ public class HTTP_HTTPs {
         LOGGER.log(Level.INFO, "Is {0} HTTPs: {1}", new Object[]{_sIP, _xHTTPs});
         if (_xHTTPs != null) {
             _iWebvisuhtm = downloadWebVisu(_xHTTPs, _sIP, _sWebvisuhtm);
-            LOGGER.log(Level.INFO, "{0} Webvisu type: {1}", new Object[]{_sIP, _iWebvisuhtm});
+            AppLogger.info("{0} Webvisu type: {1}", new Object[]{_sIP, _iWebvisuhtm});
             if (_iWebvisuhtm != 0) {
                 switch (_iWebvisuhtm) {
                     case 1: // the webvisu is direct (path "/")
@@ -1383,22 +1379,22 @@ public class HTTP_HTTPs {
                         _sPath = "/";
                         break;
                 }
-                LOGGER.log(Level.INFO, "{0} got a WebVisu", new Object[]{_sIP});
-                LOGGER.log(Level.INFO, "{0} downloaded from: {1}", new Object[]{_sWebvisuhtm, _sIP});
+                AppLogger.info("{0} got a WebVisu", new Object[]{_sIP});
+                AppLogger.info("{0} downloaded from: {1}", new Object[]{_sWebvisuhtm, _sIP});
                 _xWebvisujar = downloadURL(_xHTTPs, _sIP, _sPath, _sWebvisujar);
                 if (_xWebvisujar) {
-                    LOGGER.log(Level.INFO, "{0} downloaded from: {1}", new Object[]{_sWebvisujar, _sIP});
+                    AppLogger.info("{0} downloaded from: {1}", new Object[]{_sWebvisujar, _sIP});
                 } else {
-                    LOGGER.log(Level.INFO, "{0} don't have the file {1}", new Object[]{_sIP, _sWebvisujar});
+                    AppLogger.info("{0} don't have the file {1}", new Object[]{_sIP, _sWebvisujar});
                 }
                 _xMinmljar = downloadURL(_xHTTPs, _sIP, _sPath, _sMinmljar);
                 if (_xMinmljar) {
-                    LOGGER.log(Level.INFO, "{0} downloaded from: {1}", new Object[]{_sMinmljar, _sIP});
+                    AppLogger.info("{0} downloaded from: {1}", new Object[]{_sMinmljar, _sIP});
                 } else {
-                    LOGGER.log(Level.INFO, "{0} don't have the file {1}", new Object[]{_sIP, _sMinmljar});
+                    AppLogger.info("{0} don't have the file {1}", new Object[]{_sIP, _sMinmljar});
                 }
             } else {
-                LOGGER.log(Level.INFO, "{0} don't have a WebVisu", new Object[]{_sIP});
+                AppLogger.info("{0} don't have a WebVisu", new Object[]{_sIP});
             }
         }
     }

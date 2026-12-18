@@ -1,6 +1,7 @@
 package Main;
 
 import WebVisuClass.AppletParameter;
+import WebVisuClass.AppLogger;
 import WebVisuClass.CreateConf;
 import WebVisuClass.HTTP_HTTPs;
 import WebVisuClass.NetworkAddress;
@@ -10,8 +11,6 @@ import WebVisuClass.Ping;
 import WebVisuClass.RunJavaWebVisu;
 import WebVisuClass.Version;
 import java.util.ArrayList;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 import java.awt.Image;
 import java.awt.Toolkit;
 //import javax.imageio.ImageIO;
@@ -20,8 +19,6 @@ import javax.swing.ImageIcon;
 import javax.swing.SwingWorker;
 
 public class MainSwing extends javax.swing.JFrame {
-
-    private static final Logger LOGGER = Logger.getLogger(MainSwing.class.getName());
 
     private static final String WEBVISU_JAR = "webvisu.jar";
     private static final String MINML_JAR = "minml.jar";
@@ -231,11 +228,11 @@ public class MainSwing extends javax.swing.JFrame {
                             _iWebvisu = HTTP_HTTPs.downloadWebVisu(_xHTTPs, _sHost, _sPage);
                             switch (_iWebvisu) {
                                 case -1: // the webvisu is a HTML5 webvisu)
-                                    LOGGER.log(Level.WARNING, "HTML5 webvisu detected at ''{0}'' ({1})!", new Object[]{_sAddress, _sIP});
+                                    AppLogger.warning("HTML5 webvisu detected at ''{0}'' ({1})!", new Object[]{_sAddress, _sIP});
                                     Action_Status_Text.setText("HTML5 webvisu detected!");
                                     return null;
                                 case 0: // the webvisu is direct (port 80, path "/")
-                                    LOGGER.log(Level.WARNING, "No webvisu at ''{0}'' ({1})!", new Object[]{_sAddress, _sIP});
+                                    AppLogger.warning("No webvisu at ''{0}'' ({1})!", new Object[]{_sAddress, _sIP});
                                     Action_Status_Text.setText("No WebVisu to display!");
                                     return null;
                                 case 1: // the webvisu is direct (path "/")
@@ -255,7 +252,7 @@ public class MainSwing extends javax.swing.JFrame {
                                     }
                                     break;
                                 default: // Unknown
-                                    LOGGER.log(Level.WARNING, "Cannot define ''{0}'' ({1})!", new Object[]{_sAddress, _sIP});
+                                    AppLogger.warning("Cannot define ''{0}'' ({1})!", new Object[]{_sAddress, _sIP});
                                     return null;
                             }
                             if (!LocalFiles.checkFile(WEBVISU_JAR)) {
@@ -283,15 +280,15 @@ public class MainSwing extends javax.swing.JFrame {
 
                             Action_Status_Text.setText("Done.");
                         } else {
-                            LOGGER.log(Level.WARNING, "HTTP/HTTPs not supported at ''{0}'' ({1})!", new Object[]{_sAddress, _sIP});
+                            AppLogger.warning("HTTP/HTTPs not supported at ''{0}'' ({1})!", new Object[]{_sAddress, _sIP});
                             Action_Status_Text.setText("HTTP/HTTPs not supported!");
                         }
                     } else {
-                        LOGGER.log(Level.WARNING, "Network Address ''{0}'' ({1}) unreachable!!", new Object[]{_sAddress, _sIP});
+                        AppLogger.warning("Network Address ''{0}'' ({1}) unreachable!!", new Object[]{_sAddress, _sIP});
                         Action_Status_Text.setText("Network Address unreachable!");
                     }
                 } else {
-                    LOGGER.log(Level.WARNING, "Network Address ''{0}'' incorrect!", _sAddress);
+                    AppLogger.warning("Network Address ''{0}'' incorrect!", _sAddress);
                     Action_Status_Text.setText("Incorrect Network Address!");
                 }
                 return null;
@@ -300,6 +297,7 @@ public class MainSwing extends javax.swing.JFrame {
             protected void process(String Test) {
                 Action_Status_Text.setText(Test);
             }
+            //}
 
             @Override
             public void done() {

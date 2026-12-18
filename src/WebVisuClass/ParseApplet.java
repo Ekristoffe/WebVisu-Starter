@@ -5,12 +5,8 @@ import java.io.FileNotFoundException;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 public class ParseApplet {
-
-    private static final Logger LOGGER = Logger.getLogger(ParseApplet.class.getName());
 
     private static final String APPLET_START = "<APPLET";
     private static final String APPLET_NAME = "name=";
@@ -70,7 +66,7 @@ public class ParseApplet {
                             _sValue = _sLine.substring(_iStart, _iEnd);
                             _iLineIndex = _iEnd + 1;
                             if (!_sValue.contains(",")) {
-                                //Create a new student object and fill his  data
+                                //Create a new student object and fill his data
                                 AppletParameter _station = new AppletParameter(_sName, _sValue);
                                 alAppletParameter.add(_station);
                             }
@@ -80,15 +76,15 @@ public class ParseApplet {
                 _sLine = _brFileReader.readLine();
             }
         } catch (FileNotFoundException ex) {
-            LOGGER.log(Level.SEVERE, ex.toString(), ex);
+            AppLogger.severe(ex.toString(), ex);
         } catch (IOException ex) {
-            LOGGER.log(Level.SEVERE, ex.toString(), ex);
+            AppLogger.severe(ex.toString(), ex);
         } finally {
             if (_brFileReader != null) {
                 try {
                     _brFileReader.close();
                 } catch (IOException ex) {
-                    LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                    AppLogger.severe(ex.toString(), ex);
                 }
             }
         }

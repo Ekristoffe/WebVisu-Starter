@@ -4,12 +4,8 @@ import java.io.FileNotFoundException;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 public class CreateConf {
-
-    private static final Logger LOGGER = Logger.getLogger(CreateConf.class.getName());
 
     private static final String EQUAL_DELIMITER = " = ";
     private static final String NEW_LINE_SEPARATOR = "\r\n";
@@ -51,12 +47,12 @@ public class CreateConf {
                 }
             }
 
-            LOGGER.log(Level.FINE, "Configuration file was created successfully !!!");
+            AppLogger.fine("Configuration file was created successfully !!!");
 
         } catch (FileNotFoundException ex) {
-            LOGGER.log(Level.SEVERE, ex.toString(), ex);
+            AppLogger.severe(ex.toString(), ex);
         } catch (IOException ex) {
-            LOGGER.log(Level.SEVERE, ex.toString(), ex);
+            AppLogger.severe(ex.toString(), ex);
         } finally {
             if (_fwFileWriter != null) {
                 try {
@@ -64,10 +60,10 @@ public class CreateConf {
                     try {
                         _fwFileWriter.close();
                     } catch (IOException ex) {
-                        LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                        AppLogger.severe(ex.toString(), ex);
                     }
                 } catch (IOException ex) {
-                    LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                    AppLogger.severe(ex.toString(), ex);
                 }
             }
         }

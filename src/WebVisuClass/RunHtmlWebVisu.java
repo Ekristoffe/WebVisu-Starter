@@ -4,12 +4,8 @@ import java.awt.Desktop;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 public class RunHtmlWebVisu {
-
-    private static final Logger LOGGER = Logger.getLogger(RunHtmlWebVisu.class.getName());
 
     public static void runWebVisuURI(String sWebVisu) {
 
@@ -20,10 +16,10 @@ public class RunHtmlWebVisu {
             try {
                 Desktop.getDesktop().browse(_uriWebVisu); // Launches the associated application to open the URI.
             } catch (IOException ex) {
-                LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                AppLogger.severe(ex.toString(), ex);
             }
         } catch (URISyntaxException ex) {
-            LOGGER.log(Level.SEVERE, ex.toString(), ex);
+            AppLogger.severe(ex.toString(), ex);
         }
 
     }

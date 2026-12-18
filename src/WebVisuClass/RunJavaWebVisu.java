@@ -5,17 +5,14 @@ import java.io.File;
 import java.io.IOException;
 //import java.nio.file.Paths;
 //import java.util.Arrays;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 public class RunJavaWebVisu {
 
     //private static final String KEY_STORE_PASS = "changeit";
     //private static final String KEY_STORE_FILE = "webVisuKeyStore.jks";
     
-    private static final Logger LOGGER = Logger.getLogger(RunJavaWebVisu.class.getName());
-
-    public static void runJavaWebVisu(Boolean xHttps, String sAddress) {
+    //public static void runJavaWebVisu(boolean xHttps, String sAddress) {
+    public static void runJavaWebVisu(String sAddress) {
         Thread thread = new Thread(new Runnable()
         {
             @Override
@@ -25,7 +22,7 @@ public class RunJavaWebVisu {
                 /*
                 if (xHttps) {
                     String _sKeyStore = Paths.get(KEY_STORE_FILE).toAbsolutePath().toString();
-                    LOGGER.log(Level.INFO, "KeyStore full path: {0}", _sKeyStore);
+                    AppLogger.info("KeyStore full path: {0}", _sKeyStore);
                     /*
                     // Path to your client identity certificate store (JKS or PKCS12 format)
                     System.setProperty("javax.net.ssl.keyStore", _sKeyStore);
@@ -61,7 +58,7 @@ public class RunJavaWebVisu {
                     _rsReadError.start ();
                     _pProc.waitFor();
                 } catch (IOException | InterruptedException ex) {  
-                    LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                    AppLogger.severe(ex.toString(), ex);
                 } finally {
                     if(_pProc != null)
                         _pProc.destroy();

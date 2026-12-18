@@ -2,13 +2,8 @@ package WebVisuClass;
 
 import java.net.InetAddress;
 import java.net.UnknownHostException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 public class NetworkAddress {
-
-    private static final Logger LOGGER = Logger.getLogger(NetworkAddress.class.getName());
-
     public static String pageSplitter(String sAddress) {
         try {
             String[] _Split = sAddress.split("/");
@@ -22,7 +17,7 @@ public class NetworkAddress {
             }
             return _sPage;
         } catch (NumberFormatException ex) {
-            LOGGER.log(Level.SEVERE, ex.toString(), ex);
+            AppLogger.severe(ex.toString(), ex);
             return null;
         }
     }
@@ -42,7 +37,7 @@ public class NetworkAddress {
             int _iPort = Integer.parseInt(_sPort);
             return _iPort;
         } catch (NumberFormatException ex) {
-            LOGGER.log(Level.SEVERE, ex.toString(), ex);
+            AppLogger.severe(ex.toString(), ex);
             return 0;
         }
     }
@@ -57,7 +52,7 @@ public class NetworkAddress {
             String _sAddress = ipAddress.getHostAddress();
             return _sAddress;
         } catch (UnknownHostException ex) {
-            LOGGER.log(Level.SEVERE, ex.toString(), ex);
+            AppLogger.severe(ex.toString(), ex);
             return null;
         }
     }
@@ -101,53 +96,657 @@ public class NetworkAddress {
             return ((_i3 >= 1) && (_i3 <= 254));
 
         } catch (NumberFormatException nfe) {
-            LOGGER.log(Level.SEVERE, nfe.toString(), nfe);
+            AppLogger.severe(nfe.toString(), nfe);
             return false;
         }
     }
 
     public static void main(String[] args) {
 
-        String _sAddress, _sIP;
+        String _sAddress, _sIP, _sPage;
+        int _iPort = 0;
+        
+        // No http, no port, no page
         _sAddress = "google.com";
         _sIP = addressResolver(_sAddress);
-        LOGGER.log(Level.INFO, "Is {0} a valid IP: {1}", new Object[]{_sAddress, addressChecker(_sIP)});
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
         _sAddress = "www.google.com";
         _sIP = addressResolver(_sAddress);
-        LOGGER.log(Level.INFO, "Is {0} a valid IP: {1}", new Object[]{_sAddress, addressChecker(_sIP)});
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
         _sAddress = "www.free.fr";
         _sIP = addressResolver(_sAddress);
-        LOGGER.log(Level.INFO, "Is {0} a valid IP: {1}", new Object[]{_sAddress, addressChecker(_sIP)});
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
         _sAddress = ".192.168.1.1";
         _sIP = addressResolver(_sAddress);
-        LOGGER.log(Level.INFO, "Is {0} a valid IP: {1}", new Object[]{_sAddress, addressChecker(_sIP)});
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
         _sAddress = "192.168.1.1.";
         _sIP = addressResolver(_sAddress);
-        LOGGER.log(Level.INFO, "Is {0} a valid IP: {1}", new Object[]{_sAddress, addressChecker(_sIP)});
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
         _sAddress = "192.0.0.1";
         _sIP = addressResolver(_sAddress);
-        LOGGER.log(Level.INFO, "Is {0} a valid IP: {1}", new Object[]{_sAddress, addressChecker(_sIP)});
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
         _sAddress = "192.0.0.0";
         _sIP = addressResolver(_sAddress);
-        LOGGER.log(Level.INFO, "Is {0} a valid IP: {1}", new Object[]{_sAddress, addressChecker(_sIP)});
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
         _sAddress = "0.0.0.1";
         _sIP = addressResolver(_sAddress);
-        LOGGER.log(Level.INFO, "Is {0} a valid IP: {1}", new Object[]{_sAddress, addressChecker(_sIP)});
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
         _sAddress = "255.0.0.1";
         _sIP = addressResolver(_sAddress);
-        LOGGER.log(Level.INFO, "Is {0} a valid IP: {1}", new Object[]{_sAddress, addressChecker(_sIP)});
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
         _sAddress = "192.255.0.1";
         _sIP = addressResolver(_sAddress);
-        LOGGER.log(Level.INFO, "Is {0} a valid IP: {1}", new Object[]{_sAddress, addressChecker(_sIP)});
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
         _sAddress = "192.0.255.1";
         _sIP = addressResolver(_sAddress);
-        LOGGER.log(Level.INFO, "Is {0} a valid IP: {1}", new Object[]{_sAddress, addressChecker(_sIP)});
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
         _sAddress = "192.0.0.255";
         _sIP = addressResolver(_sAddress);
-        LOGGER.log(Level.INFO, "Is {0} a valid IP: {1}", new Object[]{_sAddress, addressChecker(_sIP)});
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
         _sAddress = "192.0.0";
         _sIP = addressResolver(_sAddress);
-        LOGGER.log(Level.INFO, "Is {0} a valid IP: {1}", new Object[]{_sAddress, addressChecker(_sIP)});
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
+        
+        // With http, no port, no page
+        _sAddress = "http://google.com";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://www.google.com";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://www.free.fr";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://.192.168.1.1";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://192.168.1.1.";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://192.0.0.1";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://192.0.0.0";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://0.0.0.1";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://255.0.0.1";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://192.255.0.1";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://192.0.255.1";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
+        _sAddress = "http://192.0.0.255";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
+        _sAddress = "http://192.0.0";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
+        
+        // No http, with port, no page
+        _sAddress = "google.com:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "www.google.com:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "www.free.fr:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = ".192.168.1.1:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "192.168.1.1.:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "192.0.0.1:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "192.0.0.0:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "0.0.0.1:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "255.0.0.1:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "192.255.0.1:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "192.0.255.1:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
+        _sAddress = "192.0.0.255:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
+        _sAddress = "192.0.0:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
+        
+        // With http, with port, no page
+        _sAddress = "http://google.com:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://www.google.com:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://www.free.fr:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://.192.168.1.1:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://192.168.1.1.:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://192.0.0.1:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://192.0.0.0:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://0.0.0.1:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://255.0.0.1:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://192.255.0.1:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://192.0.255.1:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
+        _sAddress = "http://192.0.0.255:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
+        _sAddress = "http://192.0.0:8081";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
+
+        
+        
+        // No http, no port, with page
+        _sAddress = "google.com/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "www.google.com/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "www.free.fr/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = ".192.168.1.1/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "192.168.1.1./visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "192.0.0.1/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "192.0.0.0/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "0.0.0.1/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "255.0.0.1/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "192.255.0.1/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "192.0.255.1/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
+        _sAddress = "192.0.0.255/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
+        _sAddress = "192.0.0/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
+        
+        // With http, no port, with page
+        _sAddress = "http://google.com/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://www.google.com/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://www.free.fr/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://.192.168.1.1/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://192.168.1.1./visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://192.0.0.1/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://192.0.0.0/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://0.0.0.1/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://255.0.0.1/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://192.255.0.1/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://192.0.255.1/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
+        _sAddress = "http://192.0.0.255/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
+        _sAddress = "http://192.0.0/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
+        
+        // No http, with port, with page
+        _sAddress = "google.com:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "www.google.com:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "www.free.fr:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = ".192.168.1.1:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "192.168.1.1.:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "192.0.0.1:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "192.0.0.0:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "0.0.0.1:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "255.0.0.1:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "192.255.0.1:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "192.0.255.1:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
+        _sAddress = "192.0.0.255:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
+        _sAddress = "192.0.0:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
+        
+        // With http, with port, with page
+        _sAddress = "http://google.com:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://www.google.com:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://www.free.fr:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://.192.168.1.1:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://192.168.1.1.:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://192.0.0.1:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://192.0.0.0:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://0.0.0.1:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://255.0.0.1:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://192.255.0.1:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+        
+        _sAddress = "http://192.0.255.1:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
+        _sAddress = "http://192.0.0.255:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
+        _sAddress = "http://192.0.0:8081/visuweb/visuvisu.htm";
+        _sIP = addressResolver(_sAddress);
+        _iPort = portSplitter(_sAddress);
+        _sPage = pageSplitter(_sAddress);
+        AppLogger.info("Is {0} a valid IP: {1},  a Port: {2},  a Page: {3}\r\n", new Object[]{_sAddress, addressChecker(_sIP), Integer.toString(_iPort), _sPage});
+
     }
 
 }

@@ -1,7 +1,5 @@
 package WebVisuClass;
 
-//import java.util.logging.Logger;
-
 public class Version {
 
     //private static final Logger LOGGER = Logger.getLogger(Version.class.getName());
