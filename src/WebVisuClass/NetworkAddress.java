@@ -1,9 +1,12 @@
 package WebVisuClass;
 
 import java.net.InetAddress;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.UnknownHostException;
 
 public class NetworkAddress {
+    /*
     public static String pageSplitter(String sAddress) {
         try {
             String[] _Split = sAddress.split("/");
@@ -21,7 +24,32 @@ public class NetworkAddress {
             return null;
         }
     }
-    
+    */
+    public static String pageSplitter(String sAddress) {
+
+        if (sAddress == null || sAddress.isEmpty()) {
+            return "webvisu.htm";
+        }
+
+        int _iLastSlash = sAddress.lastIndexOf('/');
+
+        if (_iLastSlash < 0 || _iLastSlash == sAddress.length() - 1 || _iLastSlash == sAddress.lastIndexOf("://") + 2) {
+            return "webvisu.htm";
+        }
+
+        String _sPage = sAddress.substring(_iLastSlash + 1);
+
+        int _iFirstDot = _sPage.indexOf('.');
+        int _iLastDot = _sPage.lastIndexOf('.');
+
+        if (_iFirstDot <= 0 || _iFirstDot != _iLastDot
+                || _iLastDot == _sPage.length() - 1) {
+            return "webvisu.htm";
+        }
+
+        return _sPage;
+    }
+    /*
     public static int portSplitter(String sAddress) {
         try {
             String[] _Split = sAddress.split(":");
@@ -41,7 +69,36 @@ public class NetworkAddress {
             return 0;
         }
     }
-    
+    */
+    public static int portSplitter(String sAddress) {
+
+        if (sAddress == null || sAddress.trim().isEmpty()) {
+            return 0;
+        }
+
+        try {
+            String _sAddress = sAddress.trim();
+
+            if (!_sAddress.contains("://")) {
+                _sAddress = "http://" + _sAddress;
+            }
+
+            URI _URI = new URI(_sAddress);
+
+            int _iPort = _URI.getPort();
+
+            if (_iPort < 1 || _iPort > 65535) {
+                return 0;
+            }
+
+            return _iPort;
+
+        } catch (URISyntaxException ex) {
+            AppLogger.warning("Invalid address: {0}", sAddress);
+            return 0;
+        }
+    }
+    /*
     public static String addressResolver(String sAddress) {
         try {
             String[] _Split = sAddress.split("/");
@@ -56,7 +113,46 @@ public class NetworkAddress {
             return null;
         }
     }
-    
+    */
+    public static String addressResolver(String sAddress) {
+
+        if (sAddress == null || sAddress.trim().isEmpty()) {
+            return null;
+        }
+
+        try {
+            String _sAddress = sAddress.trim();
+
+            // Support addresses without http:// or https://
+            if (!_sAddress.contains("://")) {
+                _sAddress = "http://" + _sAddress;
+            }
+
+            URI _URI = new URI(_sAddress);
+
+            String _sHost = _URI.getHost();
+
+            if (_sHost == null || _sHost.isEmpty()) {
+                AppLogger.warning("Invalid hostname: {0}", sAddress);
+                return null;
+            }
+
+            InetAddress ipAddress = InetAddress.getByName(_sHost);
+
+            return ipAddress.getHostAddress();
+
+        } catch (URISyntaxException | UnknownHostException ex) {
+
+            AppLogger.warning(
+                "Cannot resolve address {0}: {1}",
+                sAddress,
+                ex.toString()
+            );
+
+            return null;
+        }
+    }
+    /*
     public static boolean addressChecker(String sAddress) {
         
         try {
@@ -97,6 +193,42 @@ public class NetworkAddress {
 
         } catch (NumberFormatException nfe) {
             AppLogger.severe(nfe.toString(), nfe);
+            return false;
+        }
+    }
+    */
+    public static boolean addressChecker(String sAddress) {
+        
+        if (sAddress == null || sAddress.isEmpty()) {
+            return false;
+        }
+
+        if (sAddress.endsWith(".")) {
+            return false;
+        }
+
+        if (sAddress.startsWith(".")) {
+            return false;
+        }
+
+        String[] _Parts = sAddress.split("\\.", -1);
+        if (_Parts.length != 4) {
+            return false;
+        }
+        try {
+            for (int _iLoop = 0; _iLoop < 4; _iLoop++) {
+
+                int _iValue = Integer.parseInt(_Parts[_iLoop]);
+
+                int _iMin = (_iLoop == 0 || _iLoop == 3) ? 1 : 0;
+                int _iMax = 254;
+
+                if (_iValue < _iMin || _iValue > _iMax) {
+                    return false;
+                }
+            }
+            return true;
+        } catch (NumberFormatException ex) {
             return false;
         }
     }
