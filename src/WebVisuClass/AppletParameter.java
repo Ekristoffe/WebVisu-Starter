@@ -5,7 +5,7 @@ public class AppletParameter {
     private String _Name;
     private String _Value;
 
-    /* Start constructor */
+    // Start constructor
     public AppletParameter() {
     }
 
@@ -43,9 +43,9 @@ public class AppletParameter {
         this._Value = value;
     }
 
-    /* End constructor */
+    // End constructor
 
- /* Start accessor */
+ // Start accessor
     public String getName() {
         return _Name;
     }
@@ -53,9 +53,9 @@ public class AppletParameter {
     public String getValue() {
         return _Value;
     }
-    /* End accessor */
+    // End accessor
 
- /* Start mutator */
+ // Start mutator
     public void setName(String name) throws IllegalArgumentException {
         if (name == null) {
             AppLogger.warning("name NULL");
@@ -79,7 +79,7 @@ public class AppletParameter {
         }
         this._Value = value;
     }
-    /* End mutator */
+    // End mutator
     
     // Overriding compareTo()
     public int compareTo(Object object) throws IllegalArgumentException {

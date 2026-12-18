@@ -562,8 +562,8 @@ public class HTTP_HTTPs {
                                                 
                                                 String certAlias = NetworkAddress.addressResolver(sIP);
                                                 AppLogger.info("certAlias: {0}", certAlias);
-                                                
-                                                /* // Add to certificate to default cacert store
+                                                /*
+                                                // Add to certificate to default cacert store
                                                 try {
                                                     addPemToCacerts(CA_FILE, certAlias);
                                                 } catch (Exception ex1) {

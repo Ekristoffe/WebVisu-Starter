@@ -17,6 +17,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.logging.Level;
 
+import javax.swing.SwingUtilities;
+
 public class Main {
 
     private static final String WEBVISU_JAR = "webvisu.jar";
@@ -37,9 +39,11 @@ public class Main {
         if (args != null) {
             int _iLength = args.length;
             if (_iLength == 0) {
-                /* Java Swing GUI */
-                MainSwing _MainSwing = new MainSwing();
-                _MainSwing.setVisible(true);
+                // Java Swing GUI mode
+                SwingUtilities.invokeLater(() -> {
+                    MainSwing _MainSwing = new MainSwing();
+                    _MainSwing.setVisible(true);
+                });
             } else {
                 // Default logging level
                 Level logLevel = Level.INFO;
