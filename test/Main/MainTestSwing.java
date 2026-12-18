@@ -18,9 +18,9 @@ import javax.imageio.ImageIO;
 import javax.swing.ImageIcon;
 import javax.swing.SwingWorker;
 
-public class MainExSwing extends javax.swing.JFrame {
+public class MainTestSwing extends javax.swing.JFrame {
 
-    private static final Logger LOGGER = Logger.getLogger(MainExSwing.class.getName());
+    private static final Logger LOGGER = Logger.getLogger(MainTestSwing.class.getName());
 
     private static final String WEBVISU_JAR = "webvisu.jar";
     private static final String MINML_JAR = "minml.jar";
@@ -29,7 +29,7 @@ public class MainExSwing extends javax.swing.JFrame {
      * Creates new form MainSwing
      */
     @SuppressWarnings("OverridableMethodCallInConstructor")
-    public MainExSwing() {
+    public MainTestSwing() {
         java.net.URL url = ClassLoader.getSystemResource("Resources/icons8-web-96.png");
         Toolkit kit = Toolkit.getDefaultToolkit();
         Image img = kit.createImage(url);
@@ -79,13 +79,11 @@ public class MainExSwing extends javax.swing.JFrame {
         jPanel1.setForeground(new java.awt.Color(255, 255, 255));
         jPanel1.setName(""); // NOI18N
 
-        jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
         jLabel1.setText("IP Address:");
         jLabel1.setMaximumSize(new java.awt.Dimension(67, 25));
         jLabel1.setMinimumSize(new java.awt.Dimension(67, 25));
         jLabel1.setPreferredSize(new java.awt.Dimension(67, 25));
 
-        IP_Address_TextField.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
         IP_Address_TextField.setToolTipText("URL of the WebVisu, update it with the IP address of the controller");
         IP_Address_TextField.setBorder(javax.swing.BorderFactory.createLineBorder(java.awt.Color.lightGray));
         IP_Address_TextField.setMaximumSize(new java.awt.Dimension(150, 25));
@@ -93,7 +91,6 @@ public class MainExSwing extends javax.swing.JFrame {
         IP_Address_TextField.setPreferredSize(new java.awt.Dimension(150, 25));
 
         Submit_Button.setBackground(new java.awt.Color(139, 182, 59));
-        Submit_Button.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
         Submit_Button.setForeground(new java.awt.Color(255, 255, 255));
         Submit_Button.setText("Start");
         Submit_Button.setBorderPainted(false);
@@ -106,7 +103,6 @@ public class MainExSwing extends javax.swing.JFrame {
             }
         });
 
-        Action_Status_Text.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
         Action_Status_Text.setMaximumSize(new java.awt.Dimension(34, 25));
         Action_Status_Text.setMinimumSize(new java.awt.Dimension(34, 25));
         Action_Status_Text.setPreferredSize(new java.awt.Dimension(34, 25));
@@ -117,7 +113,6 @@ public class MainExSwing extends javax.swing.JFrame {
 
         No_Ping_CheckBox.setBackground(new java.awt.Color(255, 255, 255));
 
-        jLabel2.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
         jLabel2.setText("Ping Req.:");
         jLabel2.setMaximumSize(new java.awt.Dimension(67, 25));
         jLabel2.setMinimumSize(new java.awt.Dimension(67, 25));
@@ -148,7 +143,7 @@ public class MainExSwing extends javax.swing.JFrame {
                             .addComponent(IP_Address_TextField, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
                                 .addComponent(No_Ping_CheckBox)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 64, Short.MAX_VALUE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                 .addComponent(Submit_Button, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))))
                 .addContainerGap())
             .addGroup(jPanel1Layout.createSequentialGroup()
@@ -209,30 +204,31 @@ public class MainExSwing extends javax.swing.JFrame {
                 Action_Status_Text.setText("");
                 
                 String _sAddress = IP_Address_TextField.getText();
-                Boolean _xPing = No_Ping_CheckBox.isSelected();
+                 _xPing = No_Ping_CheckBox.isSelected();
 
                 String _sPath = "/PLC/";
 
                 String _sIP;
                 _sIP = NetworkAddress.addressResolver(_sAddress);
+                String _sPage = "webvisu.htm";
                 if (NetworkAddress.addressChecker(_sIP)) {
-                    Integer _iTimeout = 0;
+                    int _iTimeout = 0;
                     Action_Status_Text.setText("Testing communication.");
                     if (!(_xPing) || Ping.isReachable(_sIP, _iTimeout)) {
-                        Boolean _xHTTPs;
+                         _xHTTPs;
                         Action_Status_Text.setText("Detecting protocol.");
                         _xHTTPs = HTTP_HTTPs.checkHTTPs(_sIP);
                         if (_xHTTPs != null) {
-                            Integer _iWebvisu;
+                            int _iWebvisu;
                             Action_Status_Text.setText("Downloading \"webvisu.htm\".");
-                            _iWebvisu = HTTP_HTTPs.downloadWebVisu(_xHTTPs, _sIP);
+                            _iWebvisu = HTTP_HTTPs.downloadWebVisu(_xHTTPs, _sIP, _sPage);
                             switch (_iWebvisu) {
                                 case -1: // the webvisu is a HTML5 webvisu)
-                                    LOGGER.log(Level.WARNING, "HTML5 webvisu detected at ''{0}'' ({1})!", new Object[]{_sAddress, _sIP});
+                                    AppLogger.warning("HTML5 webvisu detected at ''{0}'' ({1})!", new Object[]{_sAddress, _sIP});
                                     Action_Status_Text.setText("HTML5 webvisu detected!");
                                     return null;
                                 case 0: // the webvisu is direct (port 80, path "/")
-                                    LOGGER.log(Level.WARNING, "No webvisu at ''{0}'' ({1})!", new Object[]{_sAddress, _sIP});
+                                    AppLogger.warning("No webvisu at ''{0}'' ({1})!", new Object[]{_sAddress, _sIP});
                                     Action_Status_Text.setText("No WebVisu to display!");
                                     return null;
                                 case 1: // the webvisu is direct (path "/")
@@ -260,7 +256,7 @@ public class MainExSwing extends javax.swing.JFrame {
                             //Create a new list of station to be filled by CSV file data 
                             ArrayList<AppletParameter> alAppletParameter;
 
-                            alAppletParameter = ParseApplet.parseHtmFile();
+                            alAppletParameter = ParseApplet.parseHtmFile(_sPage);
 
                             Action_Status_Text.setText("Creating \"webclient_conf.ini\".");
                             CreateConf.writeConfFile(_xHTTPs, _sIP, _sPath, null, alAppletParameter);
@@ -269,19 +265,19 @@ public class MainExSwing extends javax.swing.JFrame {
                             
                             LocalFiles.cleanFiles("webvisu.htm");
                             
-                            RunJavaWebVisu.runJavaWebVisu(_sIP);
+                            RunJavaWebVisu.runJavaWebVisu(_xHTTPs, _sIP);
 
                             Action_Status_Text.setText("Done.");
                         } else {
-                            LOGGER.log(Level.WARNING, "HTTP/HTTPs not supported at ''{0}'' ({1})!", new Object[]{_sAddress, _sIP});
+                            AppLogger.warning("HTTP/HTTPs not supported at ''{0}'' ({1})!", new Object[]{_sAddress, _sIP});
                             Action_Status_Text.setText("HTTP/HTTPs not supported!");
                         }
                     } else {
-                        LOGGER.log(Level.WARNING, "Network Address ''{0}'' ({1}) unreachable!!", new Object[]{_sAddress, _sIP});
+                        AppLogger.warning("Network Address ''{0}'' ({1}) unreachable!!", new Object[]{_sAddress, _sIP});
                         Action_Status_Text.setText("Network Address unreachable!");
                     }
                 } else {
-                    LOGGER.log(Level.WARNING, "Network Address ''{0}'' incorrect!", _sAddress);
+                    AppLogger.warning("Network Address ''{0}'' incorrect!", _sAddress);
                     Action_Status_Text.setText("Incorrect Network Address!");
                 }
                 return null;
@@ -318,14 +314,16 @@ public class MainExSwing extends javax.swing.JFrame {
                 }
             }
         } catch (ClassNotFoundException | InstantiationException | IllegalAccessException | javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(MainExSwing.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
+            java.util.logging.Logger.getLogger(MainTestSwing.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
         }        
+        //</editor-fold>        
+        //</editor-fold>        
         //</editor-fold>        
         //</editor-fold>
 
         /* Create and display the form */
         java.awt.EventQueue.invokeLater(() -> {
-            new MainExSwing().setVisible(true);
+            new MainTestSwing().setVisible(true);
         });
     }
 

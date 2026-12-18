@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<AnchorPane xmlns:fx="http://javafx.com/fxml/1" fx:controller="Main.MainController" prefWidth="357.0" prefHeight="190.0" style="-fx-background-color: white;">
+  <children>
+    <GridPane layoutX="30" layoutY="30" hgap="12" vgap="12">
+      <columnConstraints>
+        <ColumnConstraints minWidth="67" prefWidth="67" />
+        <ColumnConstraints minWidth="150" prefWidth="150" />
+      </columnConstraints>
+      <children>
+        <Label text="IP Address:" textFill="#3c3f41" GridPane.rowIndex="0" GridPane.columnIndex="0" />
+        <TextField fx:id="IP_Address_TextField" prefWidth="150" prefHeight="25" style="-fx-text-fill: #2196f3; -fx-border-color: #3c3f41; -fx-border-radius: 3; -fx-background-color: white;" promptText="" GridPane.rowIndex="0" GridPane.columnIndex="1">
+          <tooltip><Tooltip text="URL of the WebVisu, update it with the IP address of the controller" /></tooltip>
+        </TextField>
+        <Label text="Ping Req.:" textFill="#3c3f41" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+        <HBox spacing="55" alignment="CENTER_LEFT" GridPane.rowIndex="1" GridPane.columnIndex="1">
+          <children>
+            <CheckBox fx:id="No_Ping_CheckBox" prefWidth="25" prefHeight="25" />
+            <Button fx:id="Submit_Button" text="Start" onAction="#onStart" prefWidth="65" prefHeight="25" style="-fx-background-color: white; -fx-border-color: #3c3f41; -fx-border-radius: 3; -fx-text-fill: #3c3f41;" />
+          </children>
+        </HBox>
+      </children>
+    </GridPane>
+    <Label fx:id="Action_Status_Text" layoutX="30" layoutY="103" prefWidth="297" prefHeight="25" textFill="#2196f3" />
+    <ProgressBar fx:id="Action_Status_Progress" layoutX="30" layoutY="134" prefWidth="297" prefHeight="18" visible="false" progress="-1" />
+  </children>
+</AnchorPane>

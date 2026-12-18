@@ -22,6 +22,9 @@ tomcat
 *.sar
 *.class
 
+# Except JAR files inside the lib folder
+!/lib/*.jar
+
 # Maven 
 target/
 
@@ -48,7 +51,6 @@ nbdist/
 nbactions.xml
 nb-configuration.xml
 
-
 # OS
 .DS_Store
 
@@ -57,3 +59,8 @@ nb-configuration.xml
 release.properties
 pom.xml.releaseBackup
 pom.xml.tag
+webVisuKeyStore.jks
+webvisu.jar
+webclient_conf.ini
+minml.jar
+log_*.txt

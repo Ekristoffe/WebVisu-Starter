@@ -49,17 +49,17 @@ public class CSVFile {
                 Node _station;
                 switch (_items.length){
                 case 1:
-                    //Create a new student object and fill his  data
+                    //Create a new student object and fill his data
                     _station = new Node(_items[NAME_IDX]);
                     alNode.add(_station);
                     break;
                 case 2:
-                    //Create a new student object and fill his  data
+                    //Create a new student object and fill his data
                     _station = new Node(_items[NAME_IDX], _items[ADDRESS_IDX]);
                     alNode.add(_station);
                     break;
                 case 3:
-                    //Create a new student object and fill his  data
+                    //Create a new student object and fill his data
                     _station = new Node(_items[NAME_IDX], _items[ADDRESS_IDX], _items[WEB_IDX]);
                     alNode.add(_station);
                     break;

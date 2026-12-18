@@ -1,16 +1,13 @@
 package NodeClass;
 
+import WebVisuClass.AppLogger;
 import WebVisuClass.NetworkAddress;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 public class Node {
 
-    private static final Logger LOGGER = Logger.getLogger(Node.class.getName());
-
     private String _sName;
     private String _sAddress;
-    private Boolean _xWebPage; // Default page is the webvisu
+    private  _xWebPage; // Default page is the webvisu
 
 
     /* Start constructor */
@@ -21,7 +18,7 @@ public class Node {
         String _sIP;
         _sIP = NetworkAddress.addressResolver(sAddress);
         if (NetworkAddress.addressChecker(_sIP) == false) {
-            LOGGER.log(Level.WARNING, "sAddress Error");
+            AppLogger.warning("sAddress Error");
             throw new IllegalArgumentException("ipError");
         }
         this._sName = sAddress;
@@ -33,11 +30,11 @@ public class Node {
 
     public Node(String sName, String sAddress) {
         if (sName == null) {
-            LOGGER.log(Level.WARNING, "sName NULL");
+            AppLogger.warning("sName NULL");
             throw new IllegalArgumentException("nNull");
         }
         if (sName.length() == 0) {
-            LOGGER.log(Level.WARNING, "sName Empty");
+            AppLogger.warning("sName Empty");
             throw new IllegalArgumentException("nEmpty");
         }
         this._sName = sName;
@@ -45,7 +42,7 @@ public class Node {
         String _sIP;
         _sIP = NetworkAddress.addressResolver(sAddress);
         if (NetworkAddress.addressChecker(_sIP) == false) {
-            LOGGER.log(Level.WARNING, "sIP Error");
+            AppLogger.warning("sIP Error");
             throw new IllegalArgumentException("ipError");
         }
         this._sAddress = sAddress;
@@ -53,13 +50,13 @@ public class Node {
         this._xWebPage = false;
     }
 
-    public Node(String sName, String sAddress, Boolean xWebPage) {
+    public Node(String sName, String sAddress,  xWebPage) {
         if (sName == null) {
-            LOGGER.log(Level.WARNING, "sName NULL");
+            AppLogger.warning("sName NULL");
             throw new IllegalArgumentException("nNull");
         }
         if (sName.length() == 0) {
-            LOGGER.log(Level.WARNING, "sName Empty");
+            AppLogger.warning("sName Empty");
             throw new IllegalArgumentException("nEmpty");
         }
         this._sName = sName;
@@ -67,24 +64,24 @@ public class Node {
         String _sIP;
         _sIP = NetworkAddress.addressResolver(sAddress);
         if (NetworkAddress.addressChecker(_sIP) == false) {
-            LOGGER.log(Level.WARNING, "sIP Error");
+            AppLogger.warning("sIP Error");
             throw new IllegalArgumentException("ipError");
         }
         this._sAddress = sAddress;
         
         if (xWebPage == null) {
-            LOGGER.log(Level.WARNING, "xWebPage NULL");
+            AppLogger.warning("xWebPage NULL");
             throw new IllegalArgumentException("wNull");
         }
         this._xWebPage = xWebPage;
     }
-    public Node(String sName, String sAddress, Integer iWebPage) {
+    public Node(String sName, String sAddress, int iWebPage) {
         if (sName == null) {
-            LOGGER.log(Level.WARNING, "sName NULL");
+            AppLogger.warning("sName NULL");
             throw new IllegalArgumentException("nNull");
         }
         if (sName.length() == 0) {
-            LOGGER.log(Level.WARNING, "sName Empty");
+            AppLogger.warning("sName Empty");
             throw new IllegalArgumentException("nEmpty");
         }
         this._sName = sName;
@@ -92,13 +89,13 @@ public class Node {
         String _sIP;
         _sIP = NetworkAddress.addressResolver(sAddress);
         if (NetworkAddress.addressChecker(_sIP) == false) {
-            LOGGER.log(Level.WARNING, "sIP Error");
+            AppLogger.warning("sIP Error");
             throw new IllegalArgumentException("ipError");
         }
         this._sAddress = sAddress;
         
         if (iWebPage == null) {
-            LOGGER.log(Level.WARNING, "iWebPage NULL");
+            AppLogger.warning("iWebPage NULL");
             throw new IllegalArgumentException("wNull");
         }
         this._xWebPage = (iWebPage != 0);
@@ -106,11 +103,11 @@ public class Node {
 
     public Node(String sName, String sAddress, String sWebPage) {
         if (sName == null) {
-            LOGGER.log(Level.WARNING, "sName NULL");
+            AppLogger.warning("sName NULL");
             throw new IllegalArgumentException("nNull");
         }
         if (sName.length() == 0) {
-            LOGGER.log(Level.WARNING, "sName Empty");
+            AppLogger.warning("sName Empty");
             throw new IllegalArgumentException("nEmpty");
         }
         this._sName = sName;
@@ -118,13 +115,13 @@ public class Node {
         String _sIP;
         _sIP = NetworkAddress.addressResolver(sAddress);
         if (NetworkAddress.addressChecker(_sIP) == false) {
-            LOGGER.log(Level.WARNING, "sIP Error");
+            AppLogger.warning("sIP Error");
             throw new IllegalArgumentException("ipError");
         }
         this._sAddress = sAddress;
         
         if (sWebPage == null) {
-            LOGGER.log(Level.WARNING, "sWebPage NULL");
+            AppLogger.warning("sWebPage NULL");
             throw new IllegalArgumentException("wNull");
         }
         this._xWebPage = (Integer.parseInt(sWebPage) != 0);
@@ -141,7 +138,7 @@ public class Node {
         return _sAddress;
     }
 
-    public Boolean getWebPage() {
+    public  getWebPage() {
         return _xWebPage;
     }
 
@@ -150,11 +147,11 @@ public class Node {
  /* Start mutator */
     public void setName(String sName) throws IllegalArgumentException {
         if (sName == null) {
-            LOGGER.log(Level.WARNING, "sName NULL");
+            AppLogger.warning("sName NULL");
             throw new IllegalArgumentException("nNull");
         }
         if (sName.length() == 0) {
-            LOGGER.log(Level.WARNING, "sName Empty");
+            AppLogger.warning("sName Empty");
             throw new IllegalArgumentException("nEmpty");
         }
         this._sName = sName;
@@ -164,15 +161,15 @@ public class Node {
         String _sIP;
         _sIP = NetworkAddress.addressResolver(sAddress);
         if (NetworkAddress.addressChecker(_sIP) == false) {
-            LOGGER.log(Level.WARNING, "sIP error");
+            AppLogger.warning("sIP error");
             throw new IllegalArgumentException("ipError");
         }
         this._sAddress = sAddress;
     }
 
-    public void setWebPage(Boolean xWebPage) throws IllegalArgumentException {
+    public void setWebPage( xWebPage) throws IllegalArgumentException {
         if (xWebPage == null) {
-            LOGGER.log(Level.WARNING, "xWebPage NULL");
+            AppLogger.warning("xWebPage NULL");
             throw new IllegalArgumentException("wNull");
         }
     }
@@ -207,11 +204,11 @@ public class Node {
     // Overriding compareTo()
     public int compareTo(Object oAutre) throws IllegalArgumentException {
         if (oAutre == null) {
-            LOGGER.log(Level.WARNING, "object empty");
+            AppLogger.warning("object empty");
             throw new IllegalArgumentException("oNull");
         }
         if (!(oAutre instanceof Node)) {
-            LOGGER.log(Level.WARNING, "object is not an Station Oject");
+            AppLogger.warning("object is not an Station Oject");
             throw new IllegalArgumentException("oError");
         }
         Node stationAutre = (Node) oAutre;
