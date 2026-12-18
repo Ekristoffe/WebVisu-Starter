@@ -1,0 +1,54 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "WebVisu: Build",
+            "type": "process",
+            "command": "powershell.exe",
+            "args": [
+                "-NoProfile",
+                "-File",
+                "${workspaceFolder}\\.vscode\\build.ps1"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "WebVisu: Export JAR",
+            "type": "process",
+            "command": "${env:JAVA_HOME}\\bin\\jar.exe",
+            "args": [
+                "cfm",
+                "${workspaceFolder}\\dist\\WebVisu_Starter.jar",
+                "${workspaceFolder}\\manifest.mf",
+                "-C",
+                "${workspaceFolder}\\build\\vscode-classes",
+                "."
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "dependsOn": "WebVisu: Build",
+            "problemMatcher": [],
+            "group": "build"
+        },
+        {
+            "label": "WebVisu: Run GUI",
+            "type": "process",
+            "command": "${env:JAVA_HOME}\\bin\\java.exe",
+            "args": [
+                "-jar",
+                "${workspaceFolder}\\dist\\WebVisu_Starter.jar"
+            ],
+            "dependsOn": "WebVisu: Export JAR",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "group": "build"
+        }
+    ]
+}

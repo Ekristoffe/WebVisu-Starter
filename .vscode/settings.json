@@ -7,12 +7,15 @@
     "java.project.sourcePaths": [
         "src"
     ],
+    "java.project.outputPath": "build/vscode-classes",
     "java.project.referencedLibraries": [
         "lib/**/*.jar"
     ],
     "java.project.resourceFilters": [
         "test"
     ],
+    "java.configuration.updateBuildConfiguration": "automatic",
+    "java.autobuild.enabled": true,
     "java.compile.nullAnalysis.mode": "automatic",
     "java.errors.incompleteClasspath.severity": "warning"
 }

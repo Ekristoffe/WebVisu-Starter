@@ -1,0 +1,22 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "WebVisu: Starter",
+            "request": "launch",
+            "mainClass": "Main.Main",
+            "cwd": "${workspaceFolder}",
+            "console": "internalConsole"
+        },
+        {
+            "type": "java",
+            "name": "WebVisu: Debug",
+            "request": "launch",
+            "mainClass": "Main.Main",
+            "cwd": "${workspaceFolder}",
+            "args": ["-l FINEST"],
+            "console": "integratedTerminal"
+        }
+    ]
+}

@@ -50,47 +50,55 @@ public class Main {
                 List<String> argslist = Arrays.asList(args);
                 if (argslist.contains("-h") || argslist.contains("--h")) {
                     Version.help();
-                } else if (argslist.contains("-l")) {
-                    String value = argslist.get(argslist.indexOf("-l") + 1)
-                                    .trim()
-                                    .toUpperCase(Locale.ROOT);
-
-                    try {
-                        logLevel = Level.parse(value);
-                    } catch (IllegalArgumentException e) {
-                        System.err.println(
-                            "Invalid log level: " + value
-                            + ". Using INFO."
-                        );
-                    }
                 } else if (argslist.contains("-v")) {
                     Version.version();
                 } else if (argslist.contains("-c")) {
                     Version.changeLog();
-                } else if (argslist.contains("-ip")) {
-                    int _iIP = argslist.indexOf("-ip") + 1;
-                    if (_iLength > _iIP) {
-                        boolean _xNoPing = false;
-                        if (argslist.contains("-np")) {
-                            _xNoPing = true;
+                } else {
+                    if (argslist.contains("-l")) {
+                        String value = argslist.get(argslist.indexOf("-l") + 1)
+                                        .trim()
+                                        .toUpperCase(Locale.ROOT);
+                        System.out.println("Level: " + value);
+
+                        try {
+                            logLevel = Level.parse(value);
+                        } catch (IllegalArgumentException e) {
+                            System.err.println(
+                                "Invalid log level: " + value
+                                + ". Using INFO."
+                            );
                         }
-                        // Configure application logger
-                        AppLogger.setLevel(logLevel);
-                        if (argslist.contains("-visu")) {
-                            int _iVISU = argslist.indexOf("-visu") + 1;
-                            if (_iLength > _iVISU) {
-                                run(argslist.get(argslist.indexOf("-ip") + 1), argslist.get(argslist.indexOf("-visu") + 1), _xNoPing);
+                    }
+                    if (argslist.contains("-ip")) {
+                        int _iIP = argslist.indexOf("-ip") + 1;
+                        if (_iLength > _iIP) {
+                            boolean _xNoPing = false;
+                            if (argslist.contains("-np")) {
+                                _xNoPing = true;
+                            }
+                            // Configure application logger
+                            AppLogger.setLevel(logLevel);
+                            if (argslist.contains("-visu")) {
+                                int _iVISU = argslist.indexOf("-visu") + 1;
+                                if (_iLength > _iVISU) {
+                                    run(argslist.get(_iIP), argslist.get(_iVISU), _xNoPing);
+                                } else {
+                                    Version.help();
+                                }
                             } else {
-                                Version.help();
+                                run(argslist.get(_iIP), null, _xNoPing);
                             }
                         } else {
-                            run(argslist.get(argslist.indexOf("-ip") + 1), null, _xNoPing);
+                            Version.help();
                         }
                     } else {
-                        Version.help();
+                        // Java Swing GUI mode
+                        SwingUtilities.invokeLater(() -> {
+                            MainSwing _MainSwing = new MainSwing();
+                            _MainSwing.setVisible(true);
+                        });
                     }
-                } else {
-                    Version.help();
                 }
                 System.out.println("Press any key + \"Enter\" to exit.");
                 try {
