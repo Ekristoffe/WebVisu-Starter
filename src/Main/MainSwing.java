@@ -213,15 +213,19 @@ public class MainSwing extends javax.swing.JFrame {
                     int _iTimeout = 0;
                     Action_Status_Text.setText("Testing communication.");
                     if (!(_xPing) || Ping.isReachable(_sIP, _iTimeout)) {
-                        Boolean _xHTTPs;
+                        int _iHTTPs = 0;
                         Action_Status_Text.setText("Detecting protocol.");
                         String _sHost = _sIP;
                         if (_iPort != 0) {
                             _sHost = _sIP + ":" + Integer.toString(_iPort);
                         }
-                        _xHTTPs = HTTP_HTTPs.checkHTTPs(_sHost);
-                        if (_xHTTPs != null) {
-                            Integer _iWebvisu;
+                        _iHTTPs = HTTP_HTTPs.checkHTTPs(_sHost);
+                        if (_iHTTPs >= 0) {
+                            boolean _xHTTPs = false;
+                            if (_iHTTPs == 1) {
+                                _xHTTPs = true;
+                            }
+                            int _iWebvisu;
                             Action_Status_Text.setText("Downloading \"" + _sPage + "\".");
                             _iWebvisu = HTTP_HTTPs.downloadWebVisu(_xHTTPs, _sHost, _sPage);
                             switch (_iWebvisu) {
@@ -274,12 +278,25 @@ public class MainSwing extends javax.swing.JFrame {
                             
                             LocalFiles.cleanFiles(_sPage);
                             
-                            RunJavaWebVisu.runJavaWebVisu(_xHTTPs, _sIP);
+                            //RunJavaWebVisu.runJavaWebVisu(_xHTTPs, _sIP);
+                            RunJavaWebVisu.runJavaWebVisu(_sIP);
 
                             Action_Status_Text.setText("Done.");
                         } else {
-                            AppLogger.warning("HTTP/HTTPs not supported at ''{0}'' ({1})!", new Object[]{_sAddress, _sIP});
-                            Action_Status_Text.setText("HTTP/HTTPs not supported!");
+                            if (_iHTTPs == -1) {
+                                AppLogger.warning("HTTP/HTTPs not supported at ''{0}'' ({1})!", new Object[]{_sAddress, _sIP});
+                                Action_Status_Text.setText("HTTP/HTTPs not supported!");
+                            } else {
+                                if (_iHTTPs == -2) {
+                                    AppLogger.warning("HTTPs certificate installation failed for ''{0}'' ({1})!", new Object[]{_sAddress, _sIP});
+                                    Action_Status_Text.setText("HTTPs certificate installation failed!");
+                                } else {
+                                    if (_iHTTPs == -3) {
+                                        AppLogger.warning("HTTPs certificate invalid for ''{0}'' ({1})!", new Object[]{_sAddress, _sIP});
+                                        Action_Status_Text.setText("HTTPs certificate invalid!");
+                                    }
+                                }
+                            }
                         }
                     } else {
                         AppLogger.warning("Network Address ''{0}'' ({1}) unreachable!!", new Object[]{_sAddress, _sIP});

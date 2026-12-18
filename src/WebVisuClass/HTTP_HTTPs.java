@@ -267,16 +267,18 @@ public class HTTP_HTTPs {
         System.out.println("Certificate successfully added with alias: " + alias);
     }
     
-    public static Boolean checkHTTPs(String sIP) {
+    public static int checkHTTPs(String sIP) {
         
-        Boolean _xHTTPs = null;
+        int _iHTTPs = -1;
         String _sURL;
         String _sMethod = "HEAD";
+        int _iResponceCode;
         
         _sURL = "http://" + sIP;
         
         System.setProperty("http.keepAlive", "false");
         
+        boolean _xExitLoop = false;
         while (_xExitLoop == false) {
             URL _URL;
             URLConnection _URLcon;
@@ -317,19 +319,19 @@ public class HTTP_HTTPs {
                                 _iResponceCode = _HTTPscon.getResponseCode();
                                 if (_iResponceCode == HttpsURLConnection.HTTP_NOT_FOUND) {
                                     _xExitLoop = true;
-                                    _xHTTPs = null;
+                                    _iHTTPs = -1;
                                 } else {
                                     switch (_iResponceCode) {
                                         case HttpsURLConnection.HTTP_OK:
                                             _xExitLoop = true;
-                                            _xHTTPs = true;
+                                            _iHTTPs = 1;
                                             break;
                                         case HttpsURLConnection.HTTP_MOVED_PERM: // 301 Moved Permanently
                                         case HttpsURLConnection.HTTP_MOVED_TEMP: // 302 Found
                                         case 307: // 307 Temporary Redirect (since HTTP/1.1)
                                         case 308: // 308 Permanent Redirect (RFC 7538)
                                             _xExitLoop = true;
-                                            _xHTTPs = true;
+                                            _iHTTPs = 1;
                                             break;
                                             /*
                                             _sURL = _HTTPscon.getHeaderField("Location");
@@ -349,7 +351,7 @@ public class HTTP_HTTPs {
                                         default:
                                             AppLogger.warning("HTTPs return code: {0}", Integer.toString(_iResponceCode));
                                             _xExitLoop = true;
-                                            _xHTTPs = null;
+                                            _iHTTPs = -1;
                                             break;
                                     }
                                 }
@@ -461,6 +463,8 @@ public class HTTP_HTTPs {
                                         addPemToCacerts(CA_FILE, certAlias);
                                     } catch (Exception ex1) {
                                         AppLogger.severe(ex1.toString(), ex1);
+                                        _xExitLoop = true;
+                                        _iHTTPs = -1;
                                     }
                                     
                                     importCertificates(sIP, _Cert[0]);
@@ -468,14 +472,14 @@ public class HTTP_HTTPs {
                                 } else {
                                     AppLogger.fine("Certificate invalid: {0}", ex.toString());
                                     _xExitLoop = true;
-                                    _xHTTPs = null;
+                                    _iHTTPs = -3;
                                 }
                                 frame.dispose();
                             }
                         } catch (IOException ex) {
                             AppLogger.fine("HTTPs Failed: {0}", ex.toString());
                             _xExitLoop = true;
-                            _xHTTPs = null;
+                            _iHTTPs = -1;
                         } finally {
                             _HTTPscon.disconnect();
                         }
@@ -484,7 +488,7 @@ public class HTTP_HTTPs {
                     } catch (NoSuchAlgorithmException | CertificateException | KeyManagementException ex) {
                         AppLogger.severe(ex.toString(), ex);
                         _xExitLoop = true;
-                        _xHTTPs = null;
+                        _iHTTPs = -1;
                     }
                 } else if (_URLcon instanceof HttpURLConnection) {
                     HttpURLConnection _HTTPcon = (HttpURLConnection) _URLcon;
@@ -497,12 +501,12 @@ public class HTTP_HTTPs {
                         _iResponceCode = _HTTPcon.getResponseCode();
                         if (_iResponceCode == HttpURLConnection.HTTP_NOT_FOUND) {
                             _xExitLoop = true;
-                            _xHTTPs = null;
+                            _iHTTPs = -1;
                         } else {
                             switch (_iResponceCode) {
                                 case HttpURLConnection.HTTP_OK:
                                     _xExitLoop = true;
-                                    _xHTTPs = false;
+                                    _iHTTPs = 0;
                                     break;
                                 case HttpURLConnection.HTTP_MOVED_PERM: // 301 Moved Permanently
                                 case HttpURLConnection.HTTP_MOVED_TEMP: // 302 Found
@@ -514,7 +518,7 @@ public class HTTP_HTTPs {
                                         AppLogger.fine("HTTP Redirected to HTTPs: {0}", _sURL);
                                     } else {
                                         _xExitLoop = true;
-                                        _xHTTPs = false;
+                                        _iHTTPs = 0;
                                     }
                                     break;
                                 case HttpURLConnection.HTTP_BAD_METHOD:
@@ -523,7 +527,7 @@ public class HTTP_HTTPs {
                                 default:
                                     AppLogger.warning("HTTP return code: {0}", Integer.toString(_iResponceCode));
                                     _xExitLoop = true;
-                                    _xHTTPs = null;
+                                    _iHTTPs = -1;
                                     break;
                             }
                         }
@@ -540,15 +544,15 @@ public class HTTP_HTTPs {
                 // unknown protocol is specified.
                 AppLogger.severe(ex.toString(), ex);
                 _xExitLoop = true;
-                _xHTTPs = null;
+                _iHTTPs = -1;
             } catch (IOException ex) {
                 // I/O exception occurs
                 AppLogger.severe(ex.toString(), ex);
                 _xExitLoop = true;
-                _xHTTPs = null;
+                _iHTTPs = -1;
             }
         }
-        return _xHTTPs;
+        return _iHTTPs;
     }
 
     public static int downloadWebVisu(boolean xHttps, String sIP, String sPage) {
@@ -1004,7 +1008,7 @@ public class HTTP_HTTPs {
     }
 
     public static void main(String[] args) {
-        Boolean _xHTTPs;
+        int _iHTTPs = 0;
         int _iWebvisuhtm = 0;
         boolean _xWebvisujar = false;
         boolean _xMinmljar = false;
@@ -1015,9 +1019,13 @@ public class HTTP_HTTPs {
         String _sMinmljar = "minml.jar"; //needs to be replaced with local file path
 
         _sIP = "10.210.12.105";
-        _xHTTPs = checkHTTPs(_sIP);
-        LOGGER.log(Level.INFO, "Is {0} HTTPs: {1}", new Object[]{_sIP, _xHTTPs});
-        if (_xHTTPs != null) {
+        _iHTTPs = checkHTTPs(_sIP);
+        if (_iHTTPs >= 0) {
+            boolean _xHTTPs = false;
+            if (_iHTTPs == 1) {
+                _xHTTPs = true;
+            }
+            AppLogger.info("Is {0} HTTPs: {1}", new Object[]{_sIP, _xHTTPs});
             _iWebvisuhtm = downloadWebVisu(_xHTTPs, _sIP, _sWebvisuhtm);
             AppLogger.info("{0} Webvisu type: {1}", new Object[]{_sIP, _iWebvisuhtm});
             if (_iWebvisuhtm != 0) {
@@ -1061,9 +1069,13 @@ public class HTTP_HTTPs {
         }
 
         _sIP = "192.168.1.2";
-        _xHTTPs = checkHTTPs(_sIP);
-        LOGGER.log(Level.INFO, "Is {0} HTTPs: {1}", new Object[]{_sIP, _xHTTPs});
-        if (_xHTTPs != null) {
+        _iHTTPs = checkHTTPs(_sIP);
+        if (_iHTTPs >= 0) {
+            boolean _xHTTPs = false;
+            if (_iHTTPs == 1) {
+                _xHTTPs = true;
+            }
+            AppLogger.info("Is {0} HTTPs: {1}", new Object[]{_sIP, _xHTTPs});
             _iWebvisuhtm = downloadWebVisu(_xHTTPs, _sIP, _sWebvisuhtm);
             AppLogger.info("{0} Webvisu type: {1}", new Object[]{_sIP, _iWebvisuhtm});
             if (_iWebvisuhtm != 0) {
@@ -1104,9 +1116,13 @@ public class HTTP_HTTPs {
         }
 
         _sIP = "192.168.1.1";
-        _xHTTPs = checkHTTPs(_sIP);
-        LOGGER.log(Level.INFO, "Is {0} HTTPs: {1}", new Object[]{_sIP, _xHTTPs});
-        if (_xHTTPs != null) {
+        _iHTTPs = checkHTTPs(_sIP);
+        if (_iHTTPs >= 0) {
+            boolean _xHTTPs = false;
+            if (_iHTTPs == 1) {
+                _xHTTPs = true;
+            }
+            AppLogger.info("Is {0} HTTPs: {1}", new Object[]{_sIP, _xHTTPs});
             _iWebvisuhtm = downloadWebVisu(_xHTTPs, _sIP, _sWebvisuhtm);
             AppLogger.info("{0} Webvisu type: {1}", new Object[]{_sIP, _iWebvisuhtm});
             if (_iWebvisuhtm != 0) {
@@ -1147,9 +1163,13 @@ public class HTTP_HTTPs {
         }
 
         _sIP = "192.168.1.17";
-        _xHTTPs = checkHTTPs(_sIP);
-        LOGGER.log(Level.INFO, "Is {0} HTTPs: {1}", new Object[]{_sIP, _xHTTPs});
-        if (_xHTTPs != null) {
+        _iHTTPs = checkHTTPs(_sIP);
+        if (_iHTTPs >= 0) {
+            boolean _xHTTPs = false;
+            if (_iHTTPs == 1) {
+                _xHTTPs = true;
+            }
+            AppLogger.info("Is {0} HTTPs: {1}", new Object[]{_sIP, _xHTTPs});
             _iWebvisuhtm = downloadWebVisu(_xHTTPs, _sIP, _sWebvisuhtm);
             AppLogger.info("{0} Webvisu type: {1}", new Object[]{_sIP, _iWebvisuhtm});
             if (_iWebvisuhtm != 0) {
@@ -1190,9 +1210,13 @@ public class HTTP_HTTPs {
         }
 
         _sIP = "192.193.10.70";
-        _xHTTPs = checkHTTPs(_sIP);
-        LOGGER.log(Level.INFO, "Is {0} HTTPs: {1}", new Object[]{_sIP, _xHTTPs});
-        if (_xHTTPs != null) {
+        _iHTTPs = checkHTTPs(_sIP);
+        if (_iHTTPs >= 0) {
+            boolean _xHTTPs = false;
+            if (_iHTTPs == 1) {
+                _xHTTPs = true;
+            }
+            AppLogger.info("Is {0} HTTPs: {1}", new Object[]{_sIP, _xHTTPs});
             _iWebvisuhtm = downloadWebVisu(_xHTTPs, _sIP, _sWebvisuhtm);
             AppLogger.info("{0} Webvisu type: {1}", new Object[]{_sIP, _iWebvisuhtm});
             if (_iWebvisuhtm != 0) {
@@ -1233,9 +1257,13 @@ public class HTTP_HTTPs {
         }
 
         _sIP = "10.210.44.23";
-        _xHTTPs = checkHTTPs(_sIP);
-        LOGGER.log(Level.INFO, "Is {0} HTTPs: {1}", new Object[]{_sIP, _xHTTPs});
-        if (_xHTTPs != null) {
+        _iHTTPs = checkHTTPs(_sIP);
+        if (_iHTTPs >= 0) {
+            boolean _xHTTPs = false;
+            if (_iHTTPs == 1) {
+                _xHTTPs = true;
+            }
+            AppLogger.info("Is {0} HTTPs: {1}", new Object[]{_sIP, _xHTTPs});
             _iWebvisuhtm = downloadWebVisu(_xHTTPs, _sIP, _sWebvisuhtm);
             AppLogger.info("{0} Webvisu type: {1}", new Object[]{_sIP, _iWebvisuhtm});
             if (_iWebvisuhtm != 0) {
@@ -1276,9 +1304,13 @@ public class HTTP_HTTPs {
         }
 
         _sIP = "10.210.44.25";
-        _xHTTPs = checkHTTPs(_sIP);
-        LOGGER.log(Level.INFO, "Is {0} HTTPs: {1}", new Object[]{_sIP, _xHTTPs});
-        if (_xHTTPs != null) {
+        _iHTTPs = checkHTTPs(_sIP);
+        if (_iHTTPs >= 0) {
+            boolean _xHTTPs = false;
+            if (_iHTTPs == 1) {
+                _xHTTPs = true;
+            }
+            AppLogger.info("Is {0} HTTPs: {1}", new Object[]{_sIP, _xHTTPs});
             _iWebvisuhtm = downloadWebVisu(_xHTTPs, _sIP, _sWebvisuhtm);
             AppLogger.info("{0} Webvisu type: {1}", new Object[]{_sIP, _iWebvisuhtm});
             if (_iWebvisuhtm != 0) {

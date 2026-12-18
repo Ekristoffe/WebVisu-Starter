@@ -69,6 +69,7 @@ public class RunJavaWebVisu {
     }
 
     public static void main(String[] args) {
-        runJavaWebVisu(false,"192.168.1.1");
+        //runJavaWebVisu(false,"192.168.1.1");
+        runJavaWebVisu("192.168.1.1");
     }
 }

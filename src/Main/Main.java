@@ -118,14 +118,18 @@ public class Main {
         if (NetworkAddress.addressChecker(_sIP)) {
             int _iTimeout = 0;
             if (xNoPing || Ping.isReachable(_sIP, _iTimeout)) {
-                Boolean _xHTTPs;
+                int _iHTTPs = 0;
                 String _sHost = _sIP;
                 if (_iPort != 0) {
                     _sHost = _sIP + ":" + Integer.toString(_iPort);
                 }
-                _xHTTPs = HTTP_HTTPs.checkHTTPs(_sHost);
-                if (_xHTTPs != null) {
-                    Integer _iWebvisu;
+                _iHTTPs = HTTP_HTTPs.checkHTTPs(_sHost);
+                if (_iHTTPs >= 0) {
+                    boolean _xHTTPs = false;
+                    if (_iHTTPs == 1) {
+                        _xHTTPs = true;
+                    }
+                    int _iWebvisu = 0;
                     _iWebvisu = HTTP_HTTPs.downloadWebVisu(_xHTTPs, _sHost, _sPage);
                     switch (_iWebvisu) {
                         case -1: // the webvisu is a HTML5 webvisu)
@@ -170,10 +174,20 @@ public class Main {
 
                     LocalFiles.cleanFiles(_sPage);
                     
-                    RunJavaWebVisu.runJavaWebVisu(_xHTTPs, _sIP);
+                    //RunJavaWebVisu.runJavaWebVisu(_xHTTPs, _sIP);
+                    RunJavaWebVisu.runJavaWebVisu(_sIP);
 
                 } else {
-                    AppLogger.warning("HTTP/HTTPs not supported at ''{0}'' ({1})!", new Object[]{sAddress, _sIP});
+                    if (_iHTTPs == -1) {
+                        AppLogger.warning("HTTP/HTTPs not supported at ''{0}'' ({1})!", new Object[]{sAddress, _sIP});
+                    } else {
+                        if (_iHTTPs == -2) {
+                            AppLogger.warning("HTTPs certificate installation failed for ''{0}'' ({1})!", new Object[]{sAddress, _sIP});
+                        } else {
+                            if (_iHTTPs == -3) {
+                                AppLogger.warning("HTTPs certificate invalid for ''{0}'' ({1})!", new Object[]{sAddress, _sIP});
+                            }
+                        }
                     }
                 }
             } else {
