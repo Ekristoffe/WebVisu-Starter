@@ -19,9 +19,9 @@ public class LocalFiles {
 
     public static void main(String[] args) {
 
-        Boolean _xWebvisuhtm;
-        Boolean _xWebvisujar;
-        Boolean _xMinmljar;
+        boolean _xWebvisuhtm = false;
+        boolean _xWebvisujar = false;
+        boolean _xMinmljar = false;
         String _sWebvisuhtm = "webvisu.htm"; //needs to be replaced with local file path
         String _sWebvisujar = "webvisu.jar"; //needs to be replaced with local file path
         String _sMinmljar = "minml.jar"; //needs to be replaced with local file path

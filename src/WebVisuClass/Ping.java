@@ -7,7 +7,7 @@ import java.net.UnknownHostException;
 public class Ping {
 
     public static boolean isReachable(String sIP, int iTimeout) {
-        int _iTimeout;
+        int _iTimeout = 0;
 
         if (iTimeout == 0) {
             _iTimeout = 10000;

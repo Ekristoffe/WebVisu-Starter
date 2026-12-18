@@ -10,7 +10,7 @@ public class CreateConf {
     private static final String EQUAL_DELIMITER = " = ";
     private static final String NEW_LINE_SEPARATOR = "\r\n";
 
-    public static void writeConfFile(Boolean xHttps, String sIP, String sPath, String sVisu, ArrayList<AppletParameter> alAppletParameter) {
+    public static void writeConfFile(boolean xHttps, String sIP, String sPath, String sVisu, ArrayList<AppletParameter> alAppletParameter) {
 
         String _sFileName;
         FileWriter _fwFileWriter = null;

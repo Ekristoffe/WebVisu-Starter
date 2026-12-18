@@ -26,15 +26,15 @@ public class ParseApplet {
             //Create the file reader
             _brFileReader = new BufferedReader(new FileReader(sPage));
 
-            Integer _iAppletStart;
-            Integer _iLineIndex;
-            Integer _iObjectIndex;
-            Integer _iStart;
-            Integer _iEnd;
+            int _iAppletStart = 0;
+            int _iLineIndex = 0;
+            int _iObjectIndex = 0;
+            int _iStart = 0;
+            int _iEnd = 0;
             String _sName;
             String _sValue;
-            Boolean _xAppletFound;
-            Boolean _xLineScanned;
+            boolean _xAppletFound = false;
+            boolean _xLineScanned = false;
             _xAppletFound = false;
             _sName = "";
 

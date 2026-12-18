@@ -11,7 +11,7 @@ public class NetworkAddress {
                 return "webvisu.htm";
             }
             String _sPage = _Split[_Split.length - 1];
-            _Split = _sPage.split(".");
+            _Split = _sPage.split("\\.");
             if (_Split.length != 2) {
                 return "webvisu.htm";
             }

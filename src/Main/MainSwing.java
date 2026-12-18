@@ -201,7 +201,7 @@ public class MainSwing extends javax.swing.JFrame {
                 Action_Status_Text.setText("");
                 
                 String _sAddress = IP_Address_TextField.getText();
-                Boolean _xPing = No_Ping_CheckBox.isSelected();
+                boolean _xPing = No_Ping_CheckBox.isSelected();
 
                 String _sPath = "/PLC/";
 
@@ -212,7 +212,7 @@ public class MainSwing extends javax.swing.JFrame {
                 _sIP = NetworkAddress.addressResolver(_sAddress);
                 _sPage = NetworkAddress.pageSplitter(_sAddress);
                 if (NetworkAddress.addressChecker(_sIP)) {
-                    Integer _iTimeout = 0;
+                    int _iTimeout = 0;
                     Action_Status_Text.setText("Testing communication.");
                     if (!(_xPing) || Ping.isReachable(_sIP, _iTimeout)) {
                         Boolean _xHTTPs;

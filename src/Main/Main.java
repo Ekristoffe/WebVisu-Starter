@@ -36,7 +36,7 @@ public class Main {
         });
         
         if (args != null) {
-            Integer _iLength = args.length;
+            int _iLength = args.length;
             if (_iLength == 0) {
                 /* Java Swing GUI */
                 MainSwing _MainSwing = new MainSwing();
@@ -65,16 +65,16 @@ public class Main {
                 } else if (argslist.contains("-c")) {
                     Version.changeLog();
                 } else if (argslist.contains("-ip")) {
-                    Integer _iIP = argslist.indexOf("-ip") + 1;
+                    int _iIP = argslist.indexOf("-ip") + 1;
                     if (_iLength > _iIP) {
-                        Boolean _xNoPing = false;
+                        boolean _xNoPing = false;
                         if (argslist.contains("-np")) {
                             _xNoPing = true;
                         }
                         // Configure application logger
                         AppLogger.setLevel(logLevel);
                         if (argslist.contains("-visu")) {
-                            Integer _iVISU = argslist.indexOf("-visu") + 1;
+                            int _iVISU = argslist.indexOf("-visu") + 1;
                             if (_iLength > _iVISU) {
                                 run(argslist.get(argslist.indexOf("-ip") + 1), argslist.get(argslist.indexOf("-visu") + 1), _xNoPing);
                             } else {
@@ -107,17 +107,17 @@ public class Main {
      * @param sVisu the WebVisu to call
      * @param xNoPing disable the automatic ping function
      */
-    public static void run(String sAddress, String sVisu, Boolean xNoPing) {
+    public static void run(String sAddress, String sVisu, boolean xNoPing) {
 
         String _sPath = "/PLC/";
         String _sIP;
-        int _iPort;
+        int _iPort = 0;
         String _sPage;
         _iPort = NetworkAddress.portSplitter(sAddress);
         _sIP = NetworkAddress.addressResolver(sAddress);
         _sPage = NetworkAddress.pageSplitter(sAddress);
         if (NetworkAddress.addressChecker(_sIP)) {
-            Integer _iTimeout = 0;
+            int _iTimeout = 0;
             if (xNoPing || Ping.isReachable(_sIP, _iTimeout)) {
                 Boolean _xHTTPs;
                 String _sHost = _sIP;

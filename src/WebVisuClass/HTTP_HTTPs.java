@@ -13,6 +13,8 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLConnection;
 //import java.nio.file.Paths;
@@ -66,8 +68,8 @@ public class HTTP_HTTPs {
     // Edit: Christophe ICARD
     private static String toHexString(byte[] bInput) {
         StringBuilder _sbHexByte = new StringBuilder(bInput.length * 3);
-        int _iIndex;
-        int _iByte;
+        int _iIndex = 0;
+        int _iByte = 0;
         for (_iIndex = 0; _iIndex < bInput.length; _iIndex++) {
             _iByte = (int) bInput[_iIndex] & 0xFF;
             _sbHexByte.append(HEXDIGITS[_iByte >> 4]);
@@ -182,7 +184,6 @@ public class HTTP_HTTPs {
         int _iWrap = sInput.length() / 50;
         char[] caInput = sInput.toCharArray();
         StringBuilder _sbHexByte = new StringBuilder(caInput.length + ((_iWrap + 1) * 4));
-        int _iIndex;
         int _iChar = 0;
         for (_iIndex = 0; _iIndex < caInput.length; _iIndex++) {
             if (_iChar > 50) {
@@ -202,8 +203,7 @@ public class HTTP_HTTPs {
 
     private static String sshSignaturetoString(byte[] bInput) {
         StringBuilder _sbHexByte = new StringBuilder(bInput.length * 3);
-        int _iIndex;
-        int _iByte;
+        int _iIndex = 0;
         int _iChar = 0;
         int _iLine = 0;
         _sbHexByte.append("0000: ");
@@ -335,18 +335,17 @@ public class HTTP_HTTPs {
         Boolean _xHTTPs = null;
         String _sURL;
         String _sMethod = "HEAD";
-        Integer _iResponceCode;
         
         _sURL = "http://" + sIP;
         
         System.setProperty("http.keepAlive", "false");
         
-        Boolean _xExitLoop = false;
         while (_xExitLoop == false) {
             URL _URL;
             URLConnection _URLcon;
             try {
-                _URL = new URL(_sURL);
+                //_URL = new URL(_sURL);
+                _URL = new URI(_sURL).toURL();
                 // open a connection to the given url
                 _URLcon = _URL.openConnection();
                 // set the connection timeout to 5 seconds (default 15s)
@@ -506,11 +505,9 @@ public class HTTP_HTTPs {
                                         + "		</table>"
                                         + "	</body>"
                                         + "</html>";
-                                int n;
-                                n = JOptionPane.showConfirmDialog(frame, sHTMLMessage,
+                                int _iDialogOption = 0;
                                         "Security Warning", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE, null);
-                                if (n == JOptionPane.YES_OPTION) {
-                                    /**/
+                                if (_iDialogOption == JOptionPane.YES_OPTION) {
                                     // Convert the cert to a Pem file ready string
                                     String _PemCert = convertToPem(_Cert);
                                     try (FileOutputStream out = new FileOutputStream(CA_FILE)) {
@@ -636,13 +633,13 @@ public class HTTP_HTTPs {
         return _xHTTPs;
     }
 
-    public static Integer downloadWebVisu(Boolean xHttps, String sIP, String sPage) {
+    public static int downloadWebVisu(boolean xHttps, String sIP, String sPage) {
 
-        Integer _iWebvisu = 0;
+        int _iWebvisu = 0;
         String _sURL;
-        Integer _iResponceCode;
+        int _iResponceCode = 0;
 
-        if (xHttps == true) {
+        if (xHttps) {
             _sURL = "https://" + sIP;
         } else {
             _sURL = "http://" + sIP;
@@ -655,7 +652,7 @@ public class HTTP_HTTPs {
 
         String _sTestURL;
 
-        Boolean _xExitLoop = false;
+        boolean _xExitLoop = false;
         while (_xExitLoop == false) {
 
             _iWebvisu += 1;
@@ -680,7 +677,8 @@ public class HTTP_HTTPs {
             }
 
             try {
-                _URL = new URL(_sTestURL);
+                //_URL = new URL(_sTestURL);
+                _URL = new URI(_sTestURL).toURL();
                 // open a connection to the given url
                 _URLcon = _URL.openConnection();
                 // set the connection timeout to 5 seconds (default 15s)
@@ -779,9 +777,9 @@ public class HTTP_HTTPs {
                                         _sURL = _HTTPscon.getHeaderField("Location");
                                         _iWebvisu -= 1;
                                         break;
-                                    default :
-                                        _iWebvisu = 0;
-                                        break;
+                                    //default :
+                                    //    _iWebvisu = 0;
+                                    //    break;
                                 }
                             } catch (SSLException ex) {
                                 AppLogger.severe(ex.toString(), ex);
@@ -866,13 +864,16 @@ public class HTTP_HTTPs {
                                 _sURL = _HTTPcon.getHeaderField("Location");
                                 _iWebvisu -= 1;
                                 break;
+                            //default :
+                            //    _iWebvisu = 0;
+                            //    break;
                         }
                     } catch (IOException ex) {
                         AppLogger.fine("URL {0} don''t exist: {1}", new Object[]{_sURL, ex.toString()});
                     }
                     /*  End of the HTTP Request   */
                 }
-            } catch (MalformedURLException ex) {
+            } catch (URISyntaxException | IllegalArgumentException | MalformedURLException ex) {
                 // unknown protocol is specified.
                 AppLogger.severe(ex.toString(), ex);
             } catch (IOException ex) {
@@ -883,13 +884,13 @@ public class HTTP_HTTPs {
         return _iWebvisu;
     }
 
-    public static boolean downloadURL(Boolean xHttps, String sIP, String sPath, String sFilename) {
+    public static boolean downloadURL(boolean xHttps, String sIP, String sPath, String sFilename) {
 
-        Boolean _xDownload = false;
+        boolean _xDownload = false;
         String _sURL;
-        Integer _iResponceCode;
+        int _iResponceCode = 0;
 
-        if (xHttps == true) {
+        if (xHttps) {
             _sURL = "https://" + sIP + sPath + sFilename;
         } else {
             _sURL = "http://" + sIP + sPath + sFilename;
@@ -900,11 +901,12 @@ public class HTTP_HTTPs {
 
         System.setProperty("http.keepAlive", "false");
 
-        Boolean _xExitLoop = false;
+        boolean _xExitLoop = false;
         while (_xExitLoop == false) {
 
             try {
-                _URL = new URL(_sURL);
+                //_URL = new URL(_sURL);
+                _URL = new URI(_sURL).toURL();
                 // open a connection to the given url
                 _URLcon = _URL.openConnection();
                 // set the connection timeout to 5 seconds (default 15s)
@@ -940,7 +942,7 @@ public class HTTP_HTTPs {
                                 } else {
                                     switch (_iResponceCode) {
                                         case HttpURLConnection.HTTP_OK:
-                                            //Integer _FileSize = _HTTPscon.getContentLength();
+                                            //int _FileSize = _HTTPscon.getContentLength();
                                             //get connection inputstream
                                             InputStream in = _HTTPscon.getInputStream();
                                             FileOutputStream _fos = null;
@@ -949,7 +951,7 @@ public class HTTP_HTTPs {
                                                 _fos = new FileOutputStream(sFilename);
                                                 //declare 4KB buffer
                                                 byte[] _buffer = new byte[4096];
-                                                int _iBytesRead;
+                                                int _iBytesRead = 0;
                                                 _iBytesRead = in.read(_buffer);
                                                 //while we have availble data, continue downloading and storing to local file
                                                 while (_iBytesRead > 0) {
@@ -1014,7 +1016,7 @@ public class HTTP_HTTPs {
                         } else {
                             switch (_iResponceCode) {
                                 case HttpURLConnection.HTTP_OK:
-                                    //Integer _FileSize = _HTTPcon.getContentLength();
+                                    //int _FileSize = _HTTPcon.getContentLength();
                                     //get connection inputstream
                                     InputStream in = _HTTPcon.getInputStream();
                                     FileOutputStream _fos = null;
@@ -1023,7 +1025,7 @@ public class HTTP_HTTPs {
                                         _fos = new FileOutputStream(sFilename);
                                         //declare 4KB buffer
                                         byte[] _buffer = new byte[4096];
-                                        int _iBytesRead;
+                                        int _iBytesRead = 0;
                                         _iBytesRead = in.read(_buffer);
                                         //while we have availble data, continue downloading and storing to local file
                                         while (_iBytesRead > 0) {
@@ -1068,7 +1070,7 @@ public class HTTP_HTTPs {
                     }
                     /*  End of the HTTP Request   */
                 }
-            } catch (MalformedURLException ex) {
+            } catch (URISyntaxException | IllegalArgumentException | MalformedURLException ex) {
                 // unknown protocol is specified.
                 AppLogger.severe(ex.toString(), ex);
                 _xExitLoop = true;
@@ -1085,9 +1087,9 @@ public class HTTP_HTTPs {
 
     public static void main(String[] args) {
         Boolean _xHTTPs;
-        Integer _iWebvisuhtm;
-        Boolean _xWebvisujar;
-        Boolean _xMinmljar;
+        int _iWebvisuhtm = 0;
+        boolean _xWebvisujar = false;
+        boolean _xMinmljar = false;
         String _sIP;
         String _sPath;
         String _sWebvisuhtm = "webvisu.htm"; //needs to be replaced with local file path

@@ -82,7 +82,7 @@ public class AppletParameter {
     /* End mutator */
     
     // Overriding compareTo()
-    public Integer compareTo(Object object) throws IllegalArgumentException {
+    public int compareTo(Object object) throws IllegalArgumentException {
         if (object == null) {
             AppLogger.warning("object empty");
             throw new IllegalArgumentException("oNull");
