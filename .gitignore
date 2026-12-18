@@ -21,6 +21,7 @@ tomcat
 *.ear
 *.sar
 *.class
+*.pem
 
 # Except JAR files inside the lib folder
 !/lib/*.jar
