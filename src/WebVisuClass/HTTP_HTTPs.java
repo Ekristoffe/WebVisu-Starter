@@ -184,6 +184,7 @@ public class HTTP_HTTPs {
         int _iWrap = sInput.length() / 50;
         char[] caInput = sInput.toCharArray();
         StringBuilder _sbHexByte = new StringBuilder(caInput.length + ((_iWrap + 1) * 4));
+        int _iIndex = 0;
         int _iChar = 0;
         for (_iIndex = 0; _iIndex < caInput.length; _iIndex++) {
             if (_iChar > 50) {
@@ -204,6 +205,7 @@ public class HTTP_HTTPs {
     private static String sshSignaturetoString(byte[] bInput) {
         StringBuilder _sbHexByte = new StringBuilder(bInput.length * 3);
         int _iIndex = 0;
+        int _iByte = 0;
         int _iChar = 0;
         int _iLine = 0;
         _sbHexByte.append("0000: ");
@@ -226,29 +228,6 @@ public class HTTP_HTTPs {
         return _sbHexByte.toString();
     }
     
-    /* test */
-    public static void addX509CertificateToTrustStore(String certPath, String certAlias, String storePath, String storePassword, String storeType)
-            throws FileNotFoundException, KeyStoreException, CertificateException, IOException, NoSuchAlgorithmException {
-
-        char[] storePasswordCharArr = Objects.requireNonNull(storePassword, "").toCharArray();
-
-        KeyStore keystore;
-        try (FileInputStream storeInputStream = new FileInputStream(storePath);
-                FileInputStream certInputStream = new FileInputStream(certPath)) {
-            keystore = KeyStore.getInstance(storeType);
-            keystore.load(storeInputStream, storePasswordCharArr);
-
-            CertificateFactory certificateFactory = CertificateFactory.getInstance("X.509");
-            Certificate certificate = certificateFactory.generateCertificate(certInputStream);
-
-            keystore.setCertificateEntry(certAlias, certificate);
-        }
-
-        try (FileOutputStream storeOutputStream = new FileOutputStream(storePath)) {
-            keystore.store(storeOutputStream, storePasswordCharArr);
-        }
-    }
-    
     public static void addPemToCacerts(String pemFilePath, String alias) throws Exception {
         // 1. Locate the default cacerts file and define the default password
         String javaHome = System.getProperty("java.home");
@@ -262,8 +241,8 @@ public class HTTP_HTTPs {
             cacertsFile = new File(javaHome, "jre" + File.separator + "lib" + File.separator + "security" + File.separator + "cacerts");
         }
         String cacertsPath = cacertsFile.getAbsolutePath();
-        char[] cacertsPass = "changeit".toCharArray(); // Standard default Java password
-
+        char[] cacertsPass = KEY_STORE_PASS.toCharArray(); // Standard default Java password
+        
         // 2. Load the existing cacerts KeyStore
         KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
         try (FileInputStream fis = new FileInputStream(cacertsPath)) {
@@ -287,49 +266,7 @@ public class HTTP_HTTPs {
         
         System.out.println("Certificate successfully added with alias: " + alias);
     }
-    /*
-    public static void main2(String[] argv) throws Exception {
-        String certfile = "yourcert.cer"; //your cert path
-        FileInputStream is = new FileInputStream("yourKeyStore.keystore");
-
-        KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
-        keystore.load(is, "yourKeyStorePass".toCharArray());
-
-        String alias = "youralias";
-        char[] password = "yourKeyStorePass".toCharArray();
-
-        //////
-
-        CertificateFactory cf = CertificateFactory.getInstance("X.509");
-        InputStream certstream = fullStream (certfile);
-        Certificate certs =  cf.generateCertificate(certstream);
-
-        ///
-        File keystoreFile = new File("yourKeyStorePass.keystore");
-        // Load the keystore contents
-        FileInputStream in = new FileInputStream(keystoreFile);
-        keystore.load(in, password);
-        in.close();
-
-        // Add the certificate
-        keystore.setCertificateEntry(alias, certs);
-
-        // Save the new keystore contents
-        FileOutputStream out = new FileOutputStream(keystoreFile);
-        keystore.store(out, password);
-        out.close();
-    }
     
-    private static InputStream fullStream ( String fname ) throws IOException {
-        FileInputStream fis = new FileInputStream(fname);
-        DataInputStream dis = new DataInputStream(fis);
-        byte[] bytes = new byte[dis.available()];
-        dis.readFully(bytes);
-        ByteArrayInputStream bais = new ByteArrayInputStream(bytes);
-        return bais;
-    }
-     test */
-
     public static Boolean checkHTTPs(String sIP) {
         
         Boolean _xHTTPs = null;
@@ -360,7 +297,7 @@ public class HTTP_HTTPs {
 
                     try {
                         HttpsURLConnection _HTTPscon = (HttpsURLConnection) _URLcon;
-                        /* Disable the automatir redirection system we just need to check if the port is Open or not */
+                        // Disable the automatir redirection system we just need to check if the port is Open or not
                         _HTTPscon.setInstanceFollowRedirects(false);
                         HttpsURLConnection.setFollowRedirects(false);
                         // Get a new SSL context
@@ -373,7 +310,7 @@ public class HTTP_HTTPs {
                         // Set the hostname verifier.
                         _HTTPscon.setHostnameVerifier(allHostsValid);
 
-                        /*  Start of the HTTP Request   */
+                        // Start of the HTTP Request
                         try {
                             _HTTPscon.setRequestMethod(_sMethod);
                             try {
@@ -506,6 +443,7 @@ public class HTTP_HTTPs {
                                         + "	</body>"
                                         + "</html>";
                                 int _iDialogOption = 0;
+                                _iDialogOption = JOptionPane.showConfirmDialog(frame, sHTMLMessage,
                                         "Security Warning", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE, null);
                                 if (_iDialogOption == JOptionPane.YES_OPTION) {
                                     // Convert the cert to a Pem file ready string
@@ -518,27 +456,7 @@ public class HTTP_HTTPs {
                                     String certAlias = NetworkAddress.addressResolver(sIP);
                                     AppLogger.info("certAlias: {0}", certAlias);
                                     
-                                    /*
-                                    String javaHome = System.getProperty("java.home");
-                                    // Define paths based on Java version architecture
-                                    File cacertsFile;
-                                    // Java 9 and above stores it directly in lib/security
-                                    cacertsFile = new File(javaHome, "lib" + File.separator + "security" + File.separator + "cacerts");
-                                    // Fallback for Java 8 and older versions which stored it under jre/lib/security
-                                    if (!cacertsFile.exists()) {
-                                        cacertsFile = new File(javaHome, "jre" + File.separator + "lib" + File.separator + "security" + File.separator + "cacerts");
-                                    }
-                                    if (cacertsFile.exists()) {
-                                        String storePath = cacertsFile.getAbsolutePath();
-                                        LOGGER.log(Level.INFO, "Absolute Path: {0}", storePath);
-                                        // addX509CertificateToTrustStore(String certPath, String certAlias, String storePath, String storePassword, String storeType)
-                                        try {
-                                            addX509CertificateToTrustStore(CA_FILE, certAlias, storePath, KEY_STORE_PASS, "PKCS12");
-                                        } catch (Exception ex1) {
-                                            LOGGER.log(Level.SEVERE, ex1.toString(), ex1);
-                                        }
-                                    }
-                                    */
+                                    /* // Add to certificate to default cacert store
                                     try {
                                         addPemToCacerts(CA_FILE, certAlias);
                                     } catch (Exception ex1) {
@@ -561,7 +479,7 @@ public class HTTP_HTTPs {
                         } finally {
                             _HTTPscon.disconnect();
                         }
-                        /*  End of the HTTP Request   */
+                        // End of the HTTP Request
 
                     } catch (NoSuchAlgorithmException | CertificateException | KeyManagementException ex) {
                         AppLogger.severe(ex.toString(), ex);
@@ -570,10 +488,10 @@ public class HTTP_HTTPs {
                     }
                 } else if (_URLcon instanceof HttpURLConnection) {
                     HttpURLConnection _HTTPcon = (HttpURLConnection) _URLcon;
-                    /* Disable the automatir redirection system we just need to check if the port is Open or not */
+                    // Disable the automatir redirection system we just need to check if the port is Open or not
                     _HTTPcon.setInstanceFollowRedirects(false);
                     HttpURLConnection.setFollowRedirects(false);
-                    /*  Start of the HTTP Request   */
+                    // Start of the HTTP Request
                     try {
                         _HTTPcon.setRequestMethod(_sMethod);
                         _iResponceCode = _HTTPcon.getResponseCode();
@@ -616,7 +534,7 @@ public class HTTP_HTTPs {
                     } finally {
                         _HTTPcon.disconnect();
                     }
-                    /*  End of the HTTP Request   */
+                    // End of the HTTP Request
                 }
             } catch (MalformedURLException ex) {
                 // unknown protocol is specified.
@@ -704,7 +622,7 @@ public class HTTP_HTTPs {
                         HostnameVerifier allHostsValid = (String hostname, SSLSession session) -> true;
                         // Set the hostname verifier.
                         _HTTPscon.setHostnameVerifier(allHostsValid);
-                        /*  Start of the HTTP Request   */
+                        // Start of the HTTP Request
                         try {
                             try {
                                 _iResponceCode = _HTTPscon.getResponseCode();
@@ -787,13 +705,13 @@ public class HTTP_HTTPs {
                         } catch (IOException ex) {
                             AppLogger.fine("URL {0} don''t exist: {1}", new Object[]{_sURL, ex.toString()});
                         }
-                        /*  End of the HTTP Request   */
+                        // End of the HTTP Request
                     } catch (NoSuchAlgorithmException | KeyManagementException ex) {
                         AppLogger.severe(ex.toString(), ex);
                     }
                 } else if (_URLcon instanceof HttpURLConnection) {
                     HttpURLConnection _HTTPcon = (HttpURLConnection) _URLcon;
-                    /*  Start of the HTTP Request   */
+                    // Start of the HTTP Request
                     try {
                         _iResponceCode = _HTTPcon.getResponseCode();
                         switch (_iResponceCode) {
@@ -871,7 +789,7 @@ public class HTTP_HTTPs {
                     } catch (IOException ex) {
                         AppLogger.fine("URL {0} don''t exist: {1}", new Object[]{_sURL, ex.toString()});
                     }
-                    /*  End of the HTTP Request   */
+                    // End of the HTTP Request
                 }
             } catch (URISyntaxException | IllegalArgumentException | MalformedURLException ex) {
                 // unknown protocol is specified.
@@ -932,7 +850,7 @@ public class HTTP_HTTPs {
                         // Set the hostname verifier.
                         _HTTPscon.setHostnameVerifier(allHostsValid);
 
-                        /*  Start of the HTTP Request   */
+                        // Start of the HTTP Request
                         try {
                             try {
                                 _iResponceCode = _HTTPscon.getResponseCode();
@@ -999,7 +917,7 @@ public class HTTP_HTTPs {
                         } finally {
                             _HTTPscon.disconnect();
                         }
-                        /*  End of the HTTP Request   */
+                        // End of the HTTP Request
                     } catch (NoSuchAlgorithmException | KeyManagementException ex) {
                         AppLogger.severe(ex.toString(), ex);
                         _xExitLoop = true;
@@ -1007,7 +925,7 @@ public class HTTP_HTTPs {
                     }
                 } else if (_URLcon instanceof HttpURLConnection) {
                     HttpURLConnection _HTTPcon = (HttpURLConnection) _URLcon;
-                    /*  Start of the HTTP Request   */
+                    // Start of the HTTP Request
                     try {
                         _iResponceCode = _HTTPcon.getResponseCode();
                         if (_iResponceCode == HttpURLConnection.HTTP_NOT_FOUND) {
@@ -1068,7 +986,7 @@ public class HTTP_HTTPs {
                     } finally {
                         _HTTPcon.disconnect();
                     }
-                    /*  End of the HTTP Request   */
+                    // End of the HTTP Request
                 }
             } catch (URISyntaxException | IllegalArgumentException | MalformedURLException ex) {
                 // unknown protocol is specified.
@@ -1433,36 +1351,4 @@ public class HTTP_HTTPs {
             _tmTrustManager.checkServerTrusted(chain, authType);
         }
     }
-    /*
-    private static class CertificateConverter {
-
-        public static String convertToPem(X509Certificate[] certChain) throws CertificateEncodingException {
-            if (certChain == null || certChain.length == 0) {
-                return "";
-            }
-
-            StringBuilder pemBuilder = new StringBuilder();
-            // Base64 encoder configured to insert a line break every 64 characters
-            Base64.Encoder encoder = Base64.getMimeEncoder(64, new byte[]{'\n'});
-
-            for (X509Certificate cert : certChain) {
-                pemBuilder.append("-----BEGIN CERTIFICATE-----\n");
-
-                // Get the raw DER-encoded bytes of the certificate
-                byte[] derEncoded = cert.getEncoded();
-                String base64Encoded = encoder.encodeToString(derEncoded);
-
-                pemBuilder.append(base64Encoded);
-
-                // Ensure the block ends cleanly with a newline before the footer
-                if (!base64Encoded.endsWith("\n")) {
-                    pemBuilder.append("\n");
-                }
-                pemBuilder.append("-----END CERTIFICATE-----\n");
-            }
-
-            return pemBuilder.toString();
-        }
-    }
-    */
 }
