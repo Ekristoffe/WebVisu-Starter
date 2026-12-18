@@ -22,6 +22,9 @@ tomcat
 *.sar
 *.class
 
+# Except JAR files inside the lib folder
+!/lib/*.jar
+
 # Maven 
 target/
 
@@ -47,7 +50,6 @@ dist/
 nbdist/
 nbactions.xml
 nb-configuration.xml
-
 
 # OS
 .DS_Store
