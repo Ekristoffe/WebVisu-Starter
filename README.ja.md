@@ -72,6 +72,13 @@
 　「Ping Req」 にチェックを入れると、WebVisu起動前にPINGコマンドによる通信確認が実行されます。  
 　「Start」 ボタンをクリックすると、WebVisu機能が起動します。  
 
+ ### WebVisuのHTTPS通信：SAN（Subject Alternative Name）の要件
+
+ 最新のWebブラウザおよびJavaのバージョンでは、SSL証明書に**サブジェクト代替名（SAN：Subject Alternative Name）**を設定する必要があります。
+ SANには、デバイスのホスト名またはIPアドレスを指定する必要があります。
+ また、このSSL証明書を**Javaの証明書ストア（Java Certificate Store）**にインストールする必要があります。
+ 証明書のインストール時には、Javaアプリケーションから**管理者権限（昇格された権限）**が要求されます。
+
 <br>
 
 免責事項
