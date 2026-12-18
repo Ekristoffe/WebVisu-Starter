@@ -1,5 +1,7 @@
 package WebVisuClass;
 
+import Admin.AdminLauncher;
+
 //import java.io.BufferedOutputStream;
 import java.io.BufferedReader;
 import java.io.File;
@@ -12,7 +14,9 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 //import java.io.OutputStream;
 import java.net.HttpURLConnection;
+import java.net.InetAddress;
 import java.net.MalformedURLException;
+import java.net.UnknownHostException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
@@ -29,11 +33,10 @@ import java.security.cert.CertificateException;
 import java.security.cert.CertificateParsingException;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
-//import java.util.Arrays;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collection;
 import java.util.List;
-
 //import java.util.Objects;
 //import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.HttpsURLConnection;
@@ -46,8 +49,6 @@ import javax.net.ssl.X509TrustManager;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.UIManager;
-
-import Admin.AdminLauncher;
 
 /**
  *
@@ -269,6 +270,79 @@ public class HTTP_HTTPs {
         return result.toString();
     }
 
+    public static boolean verifyCertificateIP(
+            X509Certificate cert,
+            String requestedIP) {
+
+        if (cert == null || requestedIP == null ||
+                requestedIP.trim().isEmpty()) {
+            return false;
+        }
+
+        try {
+            // Resolve the requested IP
+            byte[] requestedAddress =
+                    InetAddress.getByName(requestedIP)
+                            .getAddress();
+
+            // Get certificate SAN entries
+            Collection<List<?>> sanList =
+                    cert.getSubjectAlternativeNames();
+
+            if (sanList == null || sanList.isEmpty()) {
+                return false;
+            }
+
+            for (List<?> san : sanList) {
+
+                if (san.size() < 2) {
+                    continue;
+                }
+
+                int type = (Integer) san.get(0);
+
+                // Type 7 = IP Address
+                if (type == 7) {
+
+                    String certificateIP =
+                            (String) san.get(1);
+
+                    byte[] certificateAddress =
+                            InetAddress.getByName(certificateIP)
+                                    .getAddress();
+
+                    if (Arrays.equals(
+                            requestedAddress,
+                            certificateAddress)) {
+
+                        return true;
+                    }
+                }
+            }
+        } catch (CertificateParsingException |
+                UnknownHostException |
+                ClassCastException ex) {
+            AppLogger.warning("Certificate IP verification failed: {0}",ex.toString());
+        }
+        return false;
+    }
+
+    public static boolean isSelfSigned(X509Certificate cert) {
+
+        if (!cert.getSubjectX500Principal()
+                .equals(cert.getIssuerX500Principal())) {
+            return false;
+        }
+
+        try {
+            cert.verify(cert.getPublicKey());
+            return true;
+
+        } catch (Exception ex) {
+            return false;
+        }
+    }
+
     private static String sshSignaturetoString(byte[] bInput) {
         StringBuilder _sbHexByte = new StringBuilder(bInput.length * 3);
         int _iIndex = 0;
@@ -449,179 +523,188 @@ public class HTTP_HTTPs {
                                     _iHTTPs = -2;
 
                                 } else {
-
-                                }
-                                // 1. Check certificate validity dates
-                                try {
-                                    _Cert[0].checkValidity();
-                                    AppLogger.info("Certificate dates verified");
-                                    // 2. Check self-signature
+                                    // 1. Check certificate validity dates
                                     try {
-                                        _Cert[0].verify(_Cert[0].getPublicKey());
-                                        AppLogger.info("Certificate self-signature verified");
-                                        // Create the parser
-                                        MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
-                                        MessageDigest sha1 = MessageDigest.getInstance("SHA-1");
-                                        MessageDigest md5 = MessageDigest.getInstance("MD5");
-                                        // Parse the first cert
-                                        byte[] _Encoded = _Cert[0].getEncoded();
-                                        sha256.update(_Encoded);
-                                        sha1.update(_Encoded);
-                                        md5.update(_Encoded);
-                                        // Turn off metal's use of bold fonts
-                                        UIManager.put("swing.boldMetal", Boolean.FALSE);
-                                        // New JFrame for the Dialog
-                                        JFrame frame = new JFrame();
-
-                                        String sHTMLMessage = ""
-                                                + "<html>"
-                                                + "	<head>"
-                                                + "		<style>"
-                                                + "			BODY {FONT-FAMILY: Segoe UI, Helvetica, Arial, sans-serif; FONT-SIZE: 13pt;}"
-                                                + "			.Left{FONT-SIZE: 11pt; BACKGROUND-COLOR: #FFFFFF; COLOR: #000000; BORDER-LEFT: #000000 1px solid; BORDER-TOP: #000000 1px solid; BORDER-RIGHT: #000000 0px solid; BORDER-BOTTOM: #000000 0px solid;}"
-                                                + "			.Right{FONT-SIZE: 11pt; BACKGROUND-COLOR: #FFFFFF; COLOR: #000000; BORDER-LEFT: #000000 1px solid; BORDER-TOP: #000000 1px solid; BORDER-RIGHT: #000000 1px solid; BORDER-BOTTOM: #000000 0px solid;}"
-                                                + "			.LastLeft{FONT-SIZE: 11pt; BACKGROUND-COLOR: #FFFFFF; COLOR: #000000; BORDER-LEFT: #000000 1px solid; BORDER-TOP: #000000 1px solid; BORDER-RIGHT: #000000 0px solid; BORDER-BOTTOM: #000000 1px solid;}"
-                                                + "			.LastRight{FONT-SIZE: 11pt; BACKGROUND-COLOR: #FFFFFF; COLOR: #000000; BORDER-LEFT: #000000 1px solid; BORDER-TOP: #000000 1px solid; BORDER-RIGHT: #000000 1px solid; BORDER-BOTTOM: #000000 1px solid;}"
-                                                + "			.Valid{BACKGROUND-COLOR: #FFFFFF; COLOR: #000000; BORDER-BOTTOM: #FFFFFF 1px solid; BORDER-LEFT: #FFFFFF 1px solid; BORDER-RIGHT: #FFFFFF 1px solid; BORDER-TOP: #FFFFFF 1px solid;}"
-                                                + "		</style>"
-                                                + "	</head>"
-                                                + "	<body>"
-                                                + "		<font size=\"6\"><b>Do you want to Continue?</b></font><br>"
-                                                + "		<font color=\"red\">The connection to the following website is untrusted.</font><br>"
-                                                + "		URL:&nbsp;&nbsp;" + _sURL + "<br>"
-                                                + "		Certificate Detail:<br>"
-                                                + "		<table border=\"0\" cellpadding=\"2\" cellspacing=\"0\">"
-                                                + "			<tr>"
-                                                + "				<td valign=\"top\" class=\"Left\"> " + "Version:" + " </td>"
-                                                + "				<td class=\"Right\"> " + _Cert[0].getVersion() + " </td>"
-                                                + "			</tr>"
-                                                + "			<tr>"
-                                                + "				<td valign=\"top\" class=\"Left\"> " + "Serial Number:" + " </td>"
-                                                + "				<td class=\"Right\"> " + autoWrap(_Cert[0].getSerialNumber().toString()) + " </td>"
-                                                + "			</tr>"
-                                                + "			<tr>"
-                                                + "				<td valign=\"top\" class=\"Left\"> " + "Signature Algorithm:" + " </td>"
-                                                + "				<td class=\"Right\"> " + autoWrap(_Cert[0].getSigAlgName()) + " </td>"
-                                                + "			</tr>"
-                                                + "			<tr>"
-                                                + "				<td valign=\"top\" class=\"Left\"> " + "Issuer:" + " </td>"
-                                                + "				<td class=\"Right\"> " + autoWrap(_Cert[0].getIssuerX500Principal().toString()) + " </td>"
-                                                + "			</tr>"
-                                                + "			<tr>"
-                                                + "				<td valign=\"top\" class=\"Left\">" + "Validity:" + "</td>"
-                                                + "				<td class=\"Right\">"
-                                                + "					<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\">"
-                                                + "						<tr>"
-                                                + "							<td class=\"Valid\"> " + "From:" + " </td>"
-                                                + "							<td class=\"Valid\"> " + _Cert[0].getNotBefore().toString() + " </td>"
-                                                + "						</tr>"
-                                                + "						<tr>"
-                                                + "							<td class=\"Valid\"> " + "To:" + "</td>"
-                                                + "							<td class=\"Valid\"> " + _Cert[0].getNotAfter().toString() + " </td>"
-                                                + "						</tr>"
-                                                + "					</table>"
-                                                + "				</td>"
-                                                + "			</tr>"
-                                                + "			<tr>"
-                                                + "				<td valign=\"top\" class=\"Left\"> " + "Subject:" + " </td>"
-                                                + "				<td class=\"Right\"> " + autoWrap(_Cert[0].getSubjectX500Principal().toString()) + " </td>"
-                                                + "			</tr>"
-                                                + "			<tr>"
-                                                + "				<td valign=\"top\" class=\"Left\"> " + "SAN:" + " </td>"
-                                                + "				<td class=\"Right\"> " + formatSAN(_Cert[0]) + " </td>"
-                                                + "			</tr>"
-                                                + "			<tr>"
-                                                + "				<td valign=\"top\" class=\"Left\"> " + "Signature:" + " </td>"
-                                                + "				<td class=\"Right\"> " + sshSignaturetoString(_Cert[0].getSignature()) + " </td>"
-                                                + "			</tr>"
-                                                + "			<tr>"
-                                                + "				<td valign=\"top\" class=\"Left\"> " + "MD5 Fingerprint:" + " </td>"
-                                                + "				<td class=\"Right\"> " + autoWrap(toHexString(md5.digest())) + " </td>"
-                                                + "			</tr>"
-                                                + "			<tr>"
-                                                + "				<td valign=\"top\" class=\"Left\"> " + "SHA 1 Fingerprint:" + " </td>"
-                                                + "				<td class=\"Right\"> " + autoWrap(toHexString(sha1.digest())) + " </td>"
-                                                + "			</tr>"
-                                                + "			<tr>"
-                                                + "				<td valign=\"top\" class=\"LastLeft\"> " + "SHA 256 Fingerprint:" + " </td>"
-                                                + "				<td class=\"LastRight\"> " + autoWrap(toHexString(sha256.digest())) + " </td>"
-                                                + "			</tr>"
-                                                + "		</table>"
-                                                + "	</body>"
-                                                + "</html>";
-                                        int _iDialogOption = 0;
-                                        _iDialogOption = JOptionPane.showConfirmDialog(frame, sHTMLMessage,
-                                                "Security Warning", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE, null);
-                                        if (_iDialogOption == JOptionPane.YES_OPTION) {
-                                            // Convert the cert to a Pem file ready string
-                                            String _PemCert = convertToPem(_Cert);
-                                            try (FileOutputStream out = new FileOutputStream(CA_FILE)) {
-                                                out.write(_PemCert.getBytes());
-
-                                                AppLogger.info("Certificate : {0}", _PemCert);
-                                                
-                                                String certAlias = NetworkAddress.addressResolver(sIP);
-                                                AppLogger.info("certAlias: {0}", certAlias);
-                                                /*
-                                                // Add to certificate to default cacert store
-                                                try {
-                                                    addPemToCacerts(CA_FILE, certAlias);
-                                                } catch (Exception ex1) {
-                                                    AppLogger.severe(ex1.toString(), ex1);
-                                                    _xExitLoop = true;
-                                                    _iHTTPs = -1;
-                                                }
-                                                */
-                                                try {
-
-                                                    int result  = AdminLauncher.installCertificate(
-                                                            CA_FILE,
-                                                            certAlias
-                                                    );
-
-                                                    switch (result) {
-
-                                                        case AdminLauncher.EXIT_SUCCESS:
-                                                            AppLogger.info("Certificate installation completed");
-                                                            break;
-
-                                                        default:
-                                                            AppLogger.severe("Certificate installation failed");
-                                                            _xExitLoop = true;
-                                                            _iHTTPs = -2;
-                                                    }
-
-                                                } catch (Exception exInstall) {
-                                                    AppLogger.warning("Cannot install certificate: {0}", exInstall.toString());
-                                                    //LOGGER.log(Level.SEVERE, "Cannot install certificate", e);
-                                                    _xExitLoop = true;
-                                                    _iHTTPs = -2;
-                                                }
-
-                                                //AppLogger.info("Certificate : {0}", _Cert[0]);
-                                                // Add to certificate to local TrustStore
-                                                //importCertificates(sIP, _Cert[0]);
-                                            } catch (Exception exStream) {
-                                                AppLogger.warning("Cannot install certificate: {0}", exStream.toString());
-                                                //LOGGER.log(Level.SEVERE, "Cannot install certificate", e);
+                                        _Cert[0].checkValidity();
+                                        AppLogger.info("Certificate dates verified");
+                                        // 2. Check self-signature
+                                        try {
+                                            boolean _xSelfSigned = isSelfSigned(_Cert[0]);
+                                            if (_xSelfSigned) {
+                                                _Cert[0].verify(_Cert[0].getPublicKey());
+                                                AppLogger.info("Certificate self-signature verified");
+                                            }
+                                            if (!verifyCertificateIP(_Cert[0], sIP)) {
+                                                AppLogger.warning("Certificate SAN does not match requested IP: {0}",sIP);
                                                 _xExitLoop = true;
                                                 _iHTTPs = -2;
+                                            } else {
+                                                AppLogger.info("Certificate SAN matches requested IP: {0}",sIP);
+                                                // Create the parser
+                                                MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
+                                                MessageDigest sha1 = MessageDigest.getInstance("SHA-1");
+                                                MessageDigest md5 = MessageDigest.getInstance("MD5");
+                                                // Parse the first cert
+                                                byte[] _Encoded = _Cert[0].getEncoded();
+                                                sha256.update(_Encoded);
+                                                sha1.update(_Encoded);
+                                                md5.update(_Encoded);
+                                                // Turn off metal's use of bold fonts
+                                                UIManager.put("swing.boldMetal", Boolean.FALSE);
+                                                // New JFrame for the Dialog
+                                                JFrame frame = new JFrame();
+
+                                                String sHTMLMessage = ""
+                                                        + "<html>"
+                                                        + "	<head>"
+                                                        + "		<style>"
+                                                        + "			BODY {FONT-FAMILY: Segoe UI, Helvetica, Arial, sans-serif; FONT-SIZE: 13pt;}"
+                                                        + "			.Left{FONT-SIZE: 11pt; BACKGROUND-COLOR: #FFFFFF; COLOR: #000000; BORDER-LEFT: #000000 1px solid; BORDER-TOP: #000000 1px solid; BORDER-RIGHT: #000000 0px solid; BORDER-BOTTOM: #000000 0px solid;}"
+                                                        + "			.Right{FONT-SIZE: 11pt; BACKGROUND-COLOR: #FFFFFF; COLOR: #000000; BORDER-LEFT: #000000 1px solid; BORDER-TOP: #000000 1px solid; BORDER-RIGHT: #000000 1px solid; BORDER-BOTTOM: #000000 0px solid;}"
+                                                        + "			.LastLeft{FONT-SIZE: 11pt; BACKGROUND-COLOR: #FFFFFF; COLOR: #000000; BORDER-LEFT: #000000 1px solid; BORDER-TOP: #000000 1px solid; BORDER-RIGHT: #000000 0px solid; BORDER-BOTTOM: #000000 1px solid;}"
+                                                        + "			.LastRight{FONT-SIZE: 11pt; BACKGROUND-COLOR: #FFFFFF; COLOR: #000000; BORDER-LEFT: #000000 1px solid; BORDER-TOP: #000000 1px solid; BORDER-RIGHT: #000000 1px solid; BORDER-BOTTOM: #000000 1px solid;}"
+                                                        + "			.Valid{BACKGROUND-COLOR: #FFFFFF; COLOR: #000000; BORDER-BOTTOM: #FFFFFF 1px solid; BORDER-LEFT: #FFFFFF 1px solid; BORDER-RIGHT: #FFFFFF 1px solid; BORDER-TOP: #FFFFFF 1px solid;}"
+                                                        + "		</style>"
+                                                        + "	</head>"
+                                                        + "	<body>"
+                                                        + "		<font size=\"6\"><b>Do you want to Continue?</b></font><br>"
+                                                        + "		<font color=\"red\">The connection to the following website is untrusted.</font><br>"
+                                                        + "		URL:&nbsp;&nbsp;" + _sURL + "<br>"
+                                                        + "		Certificate Detail:<br>"
+                                                        + "		<table border=\"0\" cellpadding=\"2\" cellspacing=\"0\">"
+                                                        + "			<tr>"
+                                                        + "				<td valign=\"top\" class=\"Left\"> " + "Version:" + " </td>"
+                                                        + "				<td class=\"Right\"> " + _Cert[0].getVersion() + " </td>"
+                                                        + "			</tr>"
+                                                        + "			<tr>"
+                                                        + "				<td valign=\"top\" class=\"Left\"> " + "Serial Number:" + " </td>"
+                                                        + "				<td class=\"Right\"> " + autoWrap(_Cert[0].getSerialNumber().toString()) + " </td>"
+                                                        + "			</tr>"
+                                                        + "			<tr>"
+                                                        + "				<td valign=\"top\" class=\"Left\"> " + "Signature Algorithm:" + " </td>"
+                                                        + "				<td class=\"Right\"> " + autoWrap(_Cert[0].getSigAlgName()) + " </td>"
+                                                        + "			</tr>"
+                                                        + "			<tr>"
+                                                        + "				<td valign=\"top\" class=\"Left\"> " + "Issuer:" + " </td>"
+                                                        + "				<td class=\"Right\"> " + autoWrap(_Cert[0].getIssuerX500Principal().toString()) + " </td>"
+                                                        + "			</tr>"
+                                                        + "			<tr>"
+                                                        + "				<td valign=\"top\" class=\"Left\">" + "Validity:" + "</td>"
+                                                        + "				<td class=\"Right\">"
+                                                        + "					<table border=\"0\" cellpadding=\"0\" cellspacing=\"0\">"
+                                                        + "						<tr>"
+                                                        + "							<td class=\"Valid\"> " + "From:" + " </td>"
+                                                        + "							<td class=\"Valid\"> " + _Cert[0].getNotBefore().toString() + " </td>"
+                                                        + "						</tr>"
+                                                        + "						<tr>"
+                                                        + "							<td class=\"Valid\"> " + "To:" + "</td>"
+                                                        + "							<td class=\"Valid\"> " + _Cert[0].getNotAfter().toString() + " </td>"
+                                                        + "						</tr>"
+                                                        + "					</table>"
+                                                        + "				</td>"
+                                                        + "			</tr>"
+                                                        + "			<tr>"
+                                                        + "				<td valign=\"top\" class=\"Left\"> " + "Subject:" + " </td>"
+                                                        + "				<td class=\"Right\"> " + autoWrap(_Cert[0].getSubjectX500Principal().toString()) + " </td>"
+                                                        + "			</tr>"
+                                                        + "			<tr>"
+                                                        + "				<td valign=\"top\" class=\"Left\"> " + "SAN:" + " </td>"
+                                                        + "				<td class=\"Right\"> " + formatSAN(_Cert[0]) + " </td>"
+                                                        + "			</tr>"
+                                                        + "			<tr>"
+                                                        + "				<td valign=\"top\" class=\"Left\"> " + "Signature:" + " </td>"
+                                                        + "				<td class=\"Right\"> " + sshSignaturetoString(_Cert[0].getSignature()) + " </td>"
+                                                        + "			</tr>"
+                                                        + "			<tr>"
+                                                        + "				<td valign=\"top\" class=\"Left\"> " + "MD5 Fingerprint:" + " </td>"
+                                                        + "				<td class=\"Right\"> " + autoWrap(toHexString(md5.digest())) + " </td>"
+                                                        + "			</tr>"
+                                                        + "			<tr>"
+                                                        + "				<td valign=\"top\" class=\"Left\"> " + "SHA 1 Fingerprint:" + " </td>"
+                                                        + "				<td class=\"Right\"> " + autoWrap(toHexString(sha1.digest())) + " </td>"
+                                                        + "			</tr>"
+                                                        + "			<tr>"
+                                                        + "				<td valign=\"top\" class=\"LastLeft\"> " + "SHA 256 Fingerprint:" + " </td>"
+                                                        + "				<td class=\"LastRight\"> " + autoWrap(toHexString(sha256.digest())) + " </td>"
+                                                        + "			</tr>"
+                                                        + "		</table>"
+                                                        + "	</body>"
+                                                        + "</html>";
+                                                int _iDialogOption = 0;
+                                                _iDialogOption = JOptionPane.showConfirmDialog(frame, sHTMLMessage,
+                                                        "Security Warning", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE, null);
+                                                if (_iDialogOption == JOptionPane.YES_OPTION) {
+                                                    // Convert the cert to a Pem file ready string
+                                                    String _PemCert = convertToPem(_Cert);
+                                                    try (FileOutputStream out = new FileOutputStream(CA_FILE)) {
+                                                        out.write(_PemCert.getBytes());
+
+                                                        AppLogger.info("Certificate : {0}", _PemCert);
+                                                        
+                                                        String certAlias = NetworkAddress.addressResolver(sIP);
+                                                        AppLogger.info("certAlias: {0}", certAlias);
+                                                        /*
+                                                        // Add to certificate to default cacert store
+                                                        try {
+                                                            addPemToCacerts(CA_FILE, certAlias);
+                                                        } catch (Exception ex1) {
+                                                            AppLogger.severe(ex1.toString(), ex1);
+                                                            _xExitLoop = true;
+                                                            _iHTTPs = -1;
+                                                        }
+                                                        */
+                                                        try {
+
+                                                            int result  = AdminLauncher.installCertificate(
+                                                                    CA_FILE,
+                                                                    certAlias
+                                                            );
+
+                                                            switch (result) {
+
+                                                                case AdminLauncher.EXIT_SUCCESS:
+                                                                    AppLogger.info("Certificate installation completed");
+                                                                    break;
+
+                                                                default:
+                                                                    AppLogger.severe("Certificate installation failed");
+                                                                    _xExitLoop = true;
+                                                                    _iHTTPs = -2;
+                                                            }
+
+                                                        } catch (Exception exInstall) {
+                                                            AppLogger.warning("Cannot install certificate: {0}", exInstall.toString());
+                                                            //LOGGER.log(Level.SEVERE, "Cannot install certificate", e);
+                                                            _xExitLoop = true;
+                                                            _iHTTPs = -2;
+                                                        }
+
+                                                        //AppLogger.info("Certificate : {0}", _Cert[0]);
+                                                        // Add to certificate to local TrustStore
+                                                        //importCertificates(sIP, _Cert[0]);
+                                                    } catch (Exception exStream) {
+                                                        AppLogger.warning("Cannot install certificate: {0}", exStream.toString());
+                                                        //LOGGER.log(Level.SEVERE, "Cannot install certificate", e);
+                                                        _xExitLoop = true;
+                                                        _iHTTPs = -2;
+                                                    }
+                                                } else {
+                                                    AppLogger.info("Certificate invalid: {0}", exSSL.toString());
+                                                    _xExitLoop = true;
+                                                    _iHTTPs = -3;
+                                                }
+                                                frame.dispose();
                                             }
-                                        } else {
-                                            AppLogger.info("Certificate invalid: {0}", exSSL.toString());
+                                        } catch (Exception exCertSign) {
+                                            AppLogger.warning("Certificate self-signature verification failed: {0}", exCertSign.toString());
                                             _xExitLoop = true;
-                                            _iHTTPs = -3;
+                                            _iHTTPs = -2;
                                         }
-                                        frame.dispose();
-                                    } catch (Exception exCertSign) {
-                                        AppLogger.warning("Certificate self-signature verification failed: {0}", exCertSign.toString());
+                                    } catch (Exception exCertDate) {
+                                        AppLogger.warning("Certificate dates verification failed: {0}", exCertDate.toString());
                                         _xExitLoop = true;
                                         _iHTTPs = -2;
                                     }
-                                } catch (Exception exCertDate) {
-                                    AppLogger.warning("Certificate dates verification failed: {0}", exCertDate.toString());
-                                    _xExitLoop = true;
-                                    _iHTTPs = -2;
                                 }
                             }
                         } catch (IOException ex) {
