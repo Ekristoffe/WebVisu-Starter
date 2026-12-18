@@ -7,7 +7,7 @@ public class Version {
     @SuppressWarnings("UseOfSystemOutOrSystemErr")
     public static String version() {
         String _sVersion;
-        _sVersion = "v0.0.15";
+        _sVersion = "v0.0.16";
         System.out.println(_sVersion);
         return _sVersion;
     }
@@ -45,7 +45,14 @@ public class Version {
                 + "\r\n" + "\t" + "v0.0.14"
                 + "\r\n" + "\t" + "\t" + "Enable the visu selection by it's HTM/HTML page as IpAddress:Port/Page"
                 + "\r\n" + "\t" + "v0.0.15"
-                + "\r\n" + "\t" + "\t" + "Update the SSL system for the new SAN certificate requirement. Need to be started as Administrator to add the proper certificate to the java certificate management, after it can be run as normal user.";
+                + "\r\n" + "\t" + "\t" + "Update the SSL system for the new SAN certificate requirement."
+                + "\r\n" + "\t" + "\t" + "Need to be started as Administrator to add the proper certificate to the java certificate management, after it can be run as normal user."
+                + "\r\n" + "\t" + "v0.0.16"
+                + "\r\n" + "\t" + "\t" + "The app request the administrator right to install the certificate,"
+                + "\r\n" + "\t" + "\t" + "better use of primitive type,"
+                + "\r\n" + "\t" + "\t" + "add a logging class for better log handling,"
+                + "\r\n" + "\t" + "\t" + "add a log level selection,"
+                + "\r\n" + "\t" + "\t" + "address detection improvement";
         System.out.println(_sChangeLog);
     }
 
@@ -56,6 +63,7 @@ public class Version {
                 + "\r\n" + "\t" + "-c" + "\t" + "\t" + "Print the Changelog"
                 + "\r\n" + "\t" + "-v" + "\t" + "\t" + "Print the Version Number."
                 + "\r\n" + "\t" + "-h" + "\t" + "\t" + "Print this help"
+                + "\r\n" + "\t" + "-l" + "\t" + "\t" + "Select the logging level (Default: INFO): \r\n\t\tSEVERE, \r\n\t\tWARNING, \r\n\t\tINFO, \r\n\t\tCONFIG, \r\n\t\tFINE, \r\n\t\tFINER, \r\n\t\tFINEST, \r\n\t\tOFF"
                 + "\r\n" + "\t" + "-ip IP" + "\t" + "\t" + "Connect to the defined IP address.\r\n\t\tThe format can be:\r\n\t\t\t[URL]\r\n\t\t\t[IP]\r\n\t\t\t[IP]:[Port]\r\n\t\t\t[IP]/[webpage].htm\r\n\t\t\t[IP]:[Port]/[webpage].htm"
                 + "\r\n" + "\t" + "-np" + "\t" + "\t" + "Disable the PING command."
                 + "\r\n" + "\t" + "-visu STARTVISU" + "\t" + "Force the Start page of the WebVisu (Default: PLC_VISU)";
