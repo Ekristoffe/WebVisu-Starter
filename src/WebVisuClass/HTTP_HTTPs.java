@@ -99,10 +99,10 @@ public class HTTP_HTTPs {
                     try {
                         out.close();
                     } catch (IOException ex) {
-                        LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                        AppLogger.severe(ex.toString(), ex);
                     }
                 } catch (IOException ex) {
-                    LOGGER.log(Level.SEVERE, ex.toString(), ex);
+                    AppLogger.severe(ex.toString(), ex);
                 }
             }
         }
